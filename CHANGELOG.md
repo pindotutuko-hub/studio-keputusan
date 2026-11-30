@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.21.0 — 2026-11-30
+- Alat baru **Kointegrasi Johansen dan VECM** (modul Sains & teknik): uji trace dan maximum eigenvalue dengan nilai kritis MacKinnon–Haug–Michelis, pemilihan rank otomatis (trace 5%), estimasi VECM (β dinormalisasi beserta galat baku, α kecepatan penyesuaian, Γ jangka pendek, konstanta) untuk kasus 1, 2, dan 3, serta persamaan koreksi galat (ECT).
+- **VAR**: respons impuls kini disertai selang kepercayaan 95% asimtotik (Lütkepohl, 2005), respons signifikan ditebalkan.
+- Verifikasi: Johansen identik dengan statsmodels dan R urca::ca.jo; VECM (β, α, Γ, galat baku, log likelihood) dan galat baku IRF identik dengan statsmodels (selisih ≤ 1e-9); uji otomatis `tests/v321.test.js`. Galat baku β untuk r > 1 mengikuti rumus Lütkepohl (statsmodels menyusun ulang urutannya), untuk r = 1 keduanya sama.
+- Uji Pedroni dan Kao sengaja belum disediakan: satu-satunya implementasi acuan yang tersedia (paket R pco) memakai tabel momen Pedroni (1999) secara tidak konsisten antara kasus bivariat dan multivariat, sehingga angkanya tidak dapat diverifikasi.
+- Panduan dan rujukan (Johansen 1988, 1991; MacKinnon–Haug–Michelis 1999) diperbarui; PDF dibangun ulang.
+
 ## 3.20.0 — 2026-11-30
 - **Deret waktu & dinamika data panel** (modul Sains & teknik), enam alat baru:
   - **Uji akar unit data panel**: Levin–Lin–Chu, Im–Pesaran–Shin (W-t-bar), Fisher-ADF (Maddala–Wu), Choi (Z, Pm, logit), Hadri; level dan beda pertama; ringkasan orde integrasi I(0)/I(1); ADF per unit.

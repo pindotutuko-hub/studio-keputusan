@@ -300,6 +300,69 @@ function makeTS(inv, SFp, MK) {
     }
     return { p, d, q, incMean, coef, names, se, V, sigma2: s2, loglik: ll, aic, bic, aicc, n, resid, fittedW, w, forecast, phi: P.phi, theta: P.theta, mu: P.mu };
   }
-  return { pnorm, qnorm, ols, mackP, mackCrit, adf, kpss, purtest, coint, panelCoint, granger, pgranger, varFit, varSelect, irf, fevd, varGranger, companionEig, acf, pacf, ljung, arima, chol, det };
+
+  /* ---------- galat baku asimtotik IRF ortogonal (Lütkepohl 2005, pers. 3.7.8; seperti statsmodels irf.stderr(orth=True)) ---------- */
+  const kron = (A, B) => { const ra = A.length, ca = A[0].length, rb = B.length, cb = B[0].length, R = [...Array(ra * rb)].map(() => Array(ca * cb).fill(0)); for (let i = 0; i < ra; i++) for (let j = 0; j < ca; j++) if (A[i][j]) for (let k = 0; k < rb; k++) for (let l = 0; l < cb; l++) R[i * rb + k][j * cb + l] = A[i][j] * B[k][l]; return R; };
+  function elimL(k) { const rows = []; for (let j = 0; j < k; j++) for (let i = j; i < k; i++) { const r = Array(k * k).fill(0); r[j * k + i] = 1; rows.push(r); } return rows; }
+  function commK(k) { const M = [...Array(k * k)].map(() => Array(k * k).fill(0)); for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) M[i * k + j][j * k + i] = 1; return M; }
+  function dupD(k) { const n = k * (k + 1) / 2, D = [...Array(k * k)].map(() => Array(n).fill(0)); let c = 0; for (let j = 0; j < k; j++) for (let i = j; i < k; i++) { D[j * k + i][c] = 1; D[i * k + j][c] = 1; c++; } return D; }
+  const vecF = M => M[0].map((_, j) => M.map(r => r[j])).flat();
+  function irfSE(f, h) {
+    const K = f.K, p = f.p, R = irf(f, h), Phi = R.Phi, Th = R.Theta, P = chol(f.Su), Ik = eye(K);
+    /* kovarians vec([A1..Ap]) tanpa konstanta: kron((Z'Z)^-1, Σu) */
+    const Ia = f.I.slice(1).map(r => r.slice(1)), covA = kron(Ia, f.Su);
+    const n = K * p, C = [...Array(n)].map(() => Array(n).fill(0)); for (let l = 0; l < p; l++) for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) C[i][l * K + j] = f.A[l][i][j]; for (let i = K; i < n; i++) C[i][i - K] = 1;
+    const Ct = tr(C), pw = [eye(n)]; for (let i = 1; i < h; i++) pw.push(mm(pw[i - 1], Ct));
+    const G = i => { let S = null; for (let m = 0; m < i; m++) { const piece = kron(pw[i - 1 - m].slice(0, K), Phi[m]); S = S ? S.map((r, a) => r.map((v, b) => v + piece[a][b])) : piece; } return S; };
+    const L = elimL(K), Kk = commK(K), A1 = mm(kron(Ik, P), Kk), A2 = kron(P, Ik), Bm = mm(mm(L, A1.map((r, a) => r.map((v, b) => v + A2[a][b]))), tr(L)), Hm = mm(tr(L), inv(Bm));
+    const D = dupD(K), Dp = mm(inv(mm(tr(D), D)), tr(D)), covS = mm(mm(Dp, kron(f.Su, f.Su)), tr(Dp)).map(r => r.map(v => 2 * v));
+    const PIk = kron(tr(P), Ik), out = [];
+    for (let i = 0; i <= h; i++) {
+      let cov = null; if (i > 0) { const Ci = mm(PIk, G(i)); cov = mm(mm(Ci, covA), tr(Ci)); }
+      const Cb = mm(kron(Ik, Phi[i]), Hm), bp = mm(mm(Cb, covS), tr(Cb)).map(r => r.map(v => v / f.n)); cov = cov ? cov.map((r, a) => r.map((v, b) => v + bp[a][b])) : bp;
+      const sd = cov.map((r, a) => Math.sqrt(Math.max(0, r[a]))); out.push([...Array(K)].map((_, r) => [...Array(K)].map((_, c) => sd[c * K + r])));
+    }
+    return { Theta: Th, se: out };
+  }
+  /* ---------- Johansen & VECM (Lütkepohl 2005 bab 7; seperti statsmodels VECM / select_coint_rank) ---------- */
+  function vecmMats(Y, kd, det) {
+    const T0 = Y.length, K = Y[0].length, p = kd + 1, dY = Y.slice(1).map((r, t) => r.map((v, k) => v - Y[t][k]));
+    const rows = []; for (let t = p; t < T0; t++) { const dx = [...Array(kd)].flatMap((_, j) => dY[t - 2 - j]); rows.push({ dy: dY[t - 1], yl: [...Y[t - 1], ...(det === "ci" ? [1] : [])], dx: [...dx, ...(det === "co" ? [1] : [])] }); }
+    return { K, T: rows.length, DY: rows.map(r => r.dy), YL: rows.map(r => r.yl), DX: rows.map(r => r.dx) };
+  }
+  const resid2 = (Ymat, X) => { if (!X[0].length) return Ymat.map(r => r.slice()); const XtX = mm(tr(X), X), I = inv(XtX), B = mm(mm(I, tr(X)), Ymat); return Ymat.map((r, t) => r.map((v, k) => v - X[t].reduce((s, x, j) => s + x * B[j][k], 0))); };
+  function symEig(A, jac) { const r = jac(A); return { vals: r.vals, vecs: r.vecs }; }
+  function sqrtInvSym(S, jac) { const e = jac(S), n = S.length; return [...Array(n)].map((_, i) => [...Array(n)].map((_, j) => e.vals.reduce((s, l, k) => s + e.vecs[k][i] * e.vecs[k][j] / Math.sqrt(l), 0))); }
+  function johansen(Y, kd, det, jac, JC) {
+    const M = vecmMats(Y, kd, det), T = M.T, R0 = resid2(M.DY, M.DX), R1 = resid2(M.YL, M.DX);
+    const S00 = mm(tr(R0), R0).map(r => r.map(v => v / T)), S01 = mm(tr(R0), R1).map(r => r.map(v => v / T)), S11 = mm(tr(R1), R1).map(r => r.map(v => v / T)), S11h = sqrtInvSym(S11, jac);
+    const Q = mm(mm(mm(S11h, tr(S01)), inv(S00)), mm(S01, S11h)), Qs = Q.map((r, i) => r.map((v, j) => (v + Q[j][i]) / 2)), E = symEig(Qs, jac);
+    const lam = E.vals.slice(0, M.K), K = M.K, dkey = det === "n" ? "-1" : "0";
+    const tests = lam.map((_, r) => { const trc = -T * lam.slice(r).reduce((s, l) => s + Math.log(1 - l), 0), mx = -T * Math.log(1 - lam[r]); return { r, trace: trc, maxeig: mx, cvt: JC[dkey].t[K - r - 1], cvm: JC[dkey].a[K - r - 1] }; });
+    return { lam, tests, T, M, S00, S01, S11, S11h, vecs: E.vecs };
+  }
+  function vecm(Y, kd, r, det, jac, JC) {
+    const J = johansen(Y, kd, det, jac, JC), M = J.M, K = M.K, T = M.T;
+    const V = J.vecs.slice(0, r).map(v => v);   /* vektor eigen (baris) */
+    let bt = tr(mm(V, J.S11h)); /* (K+det) × r */
+    const top = inv(bt.slice(0, r)); bt = mm(bt, top);
+    const al = mm(mm(J.S01, bt), inv(mm(mm(tr(bt), J.S11), bt)));
+    const ecm = M.YL.map(y => [...Array(r)].map((_, j) => y.reduce((s, v, i) => s + v * bt[i][j], 0)));
+    const DYa = M.DY.map((d, t) => d.map((v, k) => v - ecm[t].reduce((s, e, j) => s + e * al[k][j], 0)));
+    const nx = M.DX[0].length, Gm = nx ? tr(mm(mm(inv(mm(tr(M.DX), M.DX)), tr(M.DX)), DYa)) : [...Array(K)].map(() => []);
+    const U = DYa.map((d, t) => d.map((v, k) => v - M.DX[t].reduce((s, x, j) => s + x * Gm[k][j], 0))), Su = mm(tr(U), U).map(row => row.map(v => v / T));
+    const llf = -K * T * Math.log(2 * Math.PI) / 2 - T * (Math.log(det2(J.S00)) + J.lam.slice(0, r).reduce((s, l) => s + Math.log(1 - l), 0)) / 2 - K * T / 2;
+    /* kovarians: kron(mat1, Σu) dengan Ω = [β'y_{-1}; Δx] */
+    const BY = ecm, Om = [...Array(r + nx)].map((_, a) => [...Array(r + nx)].map((_, b) => { let s = 0; for (let t = 0; t < T; t++) { const za = a < r ? BY[t][a] : M.DX[t][a - r], zb = b < r ? BY[t][b] : M.DX[t][b - r]; s += za * zb; } return s; }));
+    const Oi = inv(Om), nb = bt.length, bid = [...Array(nb + nx)].map((_, i) => [...Array(r + nx)].map((_, j) => i < nb && j < r ? bt[i][j] : (i >= nb && j >= r && i - nb === j - r ? 1 : 0)));
+    const mat1 = mm(mm(bid, Oi), tr(bid)), sdp = i => Math.sqrt(mat1[Math.floor(i / K)][Math.floor(i / K)] * Su[i % K][i % K]);
+    const seA = al.map((row, k) => row.map((_, j) => sdp(j * K + k))), st = K * nb, seG = Gm.map((row, k) => row.map((_, j) => sdp(st + j * K + k)));
+    /* galat baku β (baris r+1..): Lütkepohl (2005) hlm. 297, Var = (R12R12')^-1 ⊗ (α'Σu^-1 α)^-1; untuk r = 1 sama dengan statsmodels stderr_coint */
+    const R1 = resid2(M.YL, M.DX), r12 = R1.map(row => row.slice(r)), nb2 = nb - r; let seB = bt.map(() => Array(r).fill(0));
+    if (nb2 > 0) { const m1 = inv(mm(tr(r12), r12)), m2 = inv(mm(mm(tr(al), inv(Su)), al)); for (let i = 0; i < nb2; i++) for (let j = 0; j < r; j++) seB[r + i][j] = Math.sqrt(m1[i][i] * m2[j][j]); }
+    return { K, T, r, kd, det, alpha: al, beta: bt, gamma: Gm, seA, seB, seG, Su, llf, lam: J.lam, tests: J.tests, resid: U };
+  }
+  const det2 = A => det(A);
+  return { irfSE, johansen, vecm, kron, pnorm, qnorm, ols, mackP, mackCrit, adf, kpss, purtest, coint, panelCoint, granger, pgranger, varFit, varSelect, irf, fevd, varGranger, companionEig, acf, pacf, ljung, arima, chol, det };
 }
 if (typeof module !== "undefined") module.exports = { makeTS };
