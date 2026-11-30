@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.19.0 — 2026-11-30
+- **Ekonometrika data panel gaya EViews** (modul Sains & teknik).
+  - Alat baru **Tabel data panel (unit × tahun)**: pivot seperti workfile, konversi format panjang ↔ lebar, cek panel seimbang/sel kosong/duplikat, statistik per unit dan per tahun, dekomposisi keseluruhan–antar–dalam unit (gaya xtsum), grafik garis per unit.
+  - **Regresi data panel** diperluas: CEM, FEM satu arah, FEM dua arah (unit + tahun), REM Swamy–Arora; alur otomatis Chow → Hausman atau LM Breusch–Pagan (bentuk Baltagi–Li untuk panel tak seimbang); galat baku klasik, robust White (HC1), atau klaster per unit (koreksi Stata).
+  - Keluaran gaya EViews: koefisien, Std. Error, t, Prob.; R², adjusted R², S.E. of regression, SSR, log likelihood, F, Prob(F), rata-rata/S.D. variabel terikat, AIC, SC, HQ, Durbin–Watson; spesifikasi efek; efek tetap per unit/tahun; uji efek tetap redundan; tabel perbandingan model.
+  - Uji asumsi: Jarque–Bera, VIF, Breusch–Pagan (Koenker), Wald termodifikasi (heteroskedastisitas antarunit), Wooldridge (autokorelasi orde 1).
+  - Semua angka dicocokkan dengan statsmodels dan linearmodels (Python) pada tiga set data (seimbang, tak seimbang, data contoh), selisih ≤ 1e-12; uji otomatis `tests/v319.test.js`.
+  - Panduan bab baru "Ekonometrika data panel (gaya EViews)", PDF dibangun ulang, dan 15 rujukan metode ditambahkan ke Sumber & Referensi.
+
 ## 3.18.3 — 2026-11-27
 - **Distances**: pilihan baru *Standarkan fitur (z) dulu* untuk metrik Cosine dan Pearson, aktif secara bawaan pada template *Analisis citra*. Fitur Image Embedding di aplikasi ini berbeda skala (persen, entropi, jumlah tepi), sehingga tanpa standarisasi hampir semua foto tampak mirip. Uji pada 20 foto bangunan acak dari Album pindotutuko.id: tanpa standarisasi 16/2/1/1 foto per klaster (k = 4, Ward); Euclidean ter-normalisasi 9/5/4/2. Uji pada 17 foto preseden: 9/4/3/1 menjadi 6/5/4/2. Panduan (subbab Image Analytics – Clustering) diperbarui dan PDF dibangun ulang.
 
