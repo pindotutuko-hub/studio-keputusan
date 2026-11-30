@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.20.0 — 2026-11-30
+- **Deret waktu & dinamika data panel** (modul Sains & teknik), enam alat baru:
+  - **Uji akar unit data panel**: Levin–Lin–Chu, Im–Pesaran–Shin (W-t-bar), Fisher-ADF (Maddala–Wu), Choi (Z, Pm, logit), Hadri; level dan beda pertama; ringkasan orde integrasi I(0)/I(1); ADF per unit.
+  - **Kointegrasi & kausalitas Granger panel**: Engle–Granger per unit + uji Fisher dan Choi Z; Dumitrescu–Hurlin (W̄, Z̄, Z̃) dua arah.
+  - **Uji stasioneritas deret waktu**: ADF (lag AIC/BIC, nilai p MacKinnon 1994, nilai kritis MacKinnon 2010) dan KPSS, dengan grafik deret.
+  - **ARIMA**: korelogram ACF/PACF, maximum likelihood eksak (filter Kalman), pemilihan p,q otomatis dengan AIC, Ljung–Box, ramalan dengan selang 80%/95%.
+  - **Kausalitas Granger** berpasangan dan **VAR**: pemilihan lag (AIC, SC, HQ, FPE), estimasi per persamaan, stabilitas, block exogeneity, IRF Cholesky, FEVD.
+  - Verifikasi: uji panel identik dengan R plm::purtest dan pgrangertest; ADF, KPSS, kointegrasi, Granger, dan VAR identik dengan statsmodels; ARIMA mencapai log likelihood R arima (ML), ramalan dan galat bakunya cocok; uji otomatis `tests/v320.test.js`.
+  - Panduan bab baru "Deret waktu dan dinamika data panel", PDF dibangun ulang, 18 rujukan metode ditambahkan.
+
 ## 3.19.0 — 2026-11-30
 - **Ekonometrika data panel gaya EViews** (modul Sains & teknik).
   - Alat baru **Tabel data panel (unit × tahun)**: pivot seperti workfile, konversi format panjang ↔ lebar, cek panel seimbang/sel kosong/duplikat, statistik per unit dan per tahun, dekomposisi keseluruhan–antar–dalam unit (gaya xtsum), grafik garis per unit.
