@@ -363,6 +363,80 @@ function makeTS(inv, SFp, MK) {
     return { K, T, r, kd, det, alpha: al, beta: bt, gamma: Gm, seA, seB, seG, Su, llf, lam: J.lam, tests: J.tests, resid: U };
   }
   const det2 = A => det(A);
-  return { irfSE, johansen, vecm, kron, pnorm, qnorm, ols, mackP, mackCrit, adf, kpss, purtest, coint, panelCoint, granger, pgranger, varFit, varSelect, irf, fevd, varGranger, companionEig, acf, pacf, ljung, arima, chol, det };
+
+  /* ---------- ARDL & uji bounds Pesaran–Shin–Smith (seperti statsmodels ARDL/UECM) ---------- */
+  /* y: deret; X: [[x1..xk] per t]; p: lag y (≥1); q: lag tiap x (≥0); trend: 'n'|'c'|'ct'; hb: observasi awal yang ditahan */
+  function ardlDesign(y, X, p, q, trend, hb) {
+    const n = y.length, rows = [], yy = []; for (let t = hb; t < n; t++) { const r = []; if (trend !== "n") r.push(1); if (trend === "ct") r.push(t + 1); for (let i = 1; i <= p; i++) r.push(y[t - i]); q.forEach((qj, j) => { for (let i = 0; i <= qj; i++) r.push(X[t - i][j]); }); rows.push(r); yy.push(y[t]); }
+    return { rows, yy };
+  }
+  function ardl(y, X, p, q, trend = "c", hb) {
+    const H = hb != null ? hb : Math.max(p, ...q), D = ardlDesign(y, X, p, q, trend, H), o = ols(D.rows, D.yy), n = o.n, k = o.k;
+    const llf = o.llf, kk = k + 1, my = mean(D.yy), sst = sum(D.yy.map(v => (v - my) ** 2)), r2 = 1 - o.ssr / sst;
+    const nd = (trend !== "n") + (trend === "ct"), sphi = sum(o.b.slice(nd, nd + p));
+    /* koefisien jangka panjang θ_j = Σβ_j / (1 − Σφ) dengan galat baku metode delta */
+    let off = nd + p; const lr = q.map((qj, j) => { const idx = [...Array(qj + 1)].map((_, i) => off + i); off += qj + 1; const sb = sum(idx.map(i => o.b[i])), th = sb / (1 - sphi);
+      const g = Array(k).fill(0); idx.forEach(i => g[i] = 1 / (1 - sphi)); for (let i = nd; i < nd + p; i++) g[i] = sb / (1 - sphi) ** 2;
+      const V = o.I.map(r => r.map(v => v * o.s2)), se = Math.sqrt(sum(g.map((gi, a) => gi * sum(g.map((gj, b) => gj * V[a][b]))))); return { th, se }; });
+    const lrc = nd ? (() => { const g = Array(k).fill(0); g[0] = 1 / (1 - sphi); for (let i = nd; i < nd + p; i++) g[i] = o.b[0] / (1 - sphi) ** 2; const V = o.I.map(r => r.map(v => v * o.s2)); return { th: o.b[0] / (1 - sphi), se: Math.sqrt(sum(g.map((gi, a) => gi * sum(g.map((gj, b) => gj * V[a][b]))))) }; })() : null;
+    const dw = sum(o.e.slice(1).map((v, t) => (v - o.e[t]) ** 2)) / o.ssr;
+    return { p, q, trend, hb: H, b: o.b, se: o.se, t: o.t, df: n - k, n, k, ssr: o.ssr, s2: o.s2, llf, r2, ar2: 1 - (1 - r2) * (n - 1) / (n - k), aic: -2 * llf + 2 * kk, bic: -2 * llf + Math.log(n) * kk, hqic: -2 * llf + 2 * Math.log(Math.log(n)) * kk, dw, lr, lrc, e: o.e, nd };
+  }
+  function ardlSelect(y, X, maxlag, maxorder, trend = "c", ic = "aic") {
+    const k = X[0].length, H = Math.max(maxlag, maxorder), out = [];
+    const rec = (j, q) => { if (j === k) { for (let p = 1; p <= maxlag; p++) { const r = ardl(y, X, p, q, trend, H); out.push({ p, q: q.slice(), v: r[ic] }); } return; } for (let a = 1; a <= maxorder; a++) rec(j + 1, [...q, a]); };
+    rec(0, []); out.sort((a, b) => a.v - b.v); return out;
+  }
+  /* UECM: Δy = det + π_y y_{t-1} + Σπ_j x_{j,t-1} + Σγ Δy_{t-i} (i=1..p−1) + Σ δ Δx_{j,t-i} (i=0..q_j−1) */
+  function uecm(y, X, p, q, trend = "c") {
+    const n = y.length, H = Math.max(p, ...q), rows = [], yy = []; const dy = t => y[t] - y[t - 1], dx = (t, j) => X[t][j] - X[t - 1][j];
+    for (let t = H; t < n; t++) { const r = []; if (trend !== "n") r.push(1); if (trend === "ct") r.push(t + 1); r.push(y[t - 1]); q.forEach((_, j) => r.push(X[t - 1][j])); for (let i = 1; i < p; i++) r.push(dy(t - i)); q.forEach((qj, j) => { for (let i = 0; i < qj; i++) r.push(dx(t - i, j)); }); rows.push(r); yy.push(dy(t)); }
+    const o = ols(rows, yy), nd = (trend !== "n") + (trend === "ct"); return { o, nd, nvar: 1 + q.length };
+  }
+  function bounds(y, X, p, q, cs, PSS) {
+    const trend = cs === 1 ? "n" : cs <= 3 ? "c" : "ct", U = uecm(y, X, p, q, trend), o = U.o, nv = U.nvar;
+    const rest = cs === 1 ? [...Array(nv)].map((_, i) => i) : cs === 2 ? [...Array(nv + 1)].map((_, i) => i) : cs === 3 ? [...Array(nv)].map((_, i) => i + 1) : cs === 4 ? [...Array(nv + 1)].map((_, i) => i + 1) : [...Array(nv)].map((_, i) => i + 2);
+    const V = rest.map(a => rest.map(b => o.I[a][b] * o.s2)), c = rest.map(i => o.b[i]), Vi = inv(V), F = sum(c.map((ci, a) => ci * sum(Vi[a].map((v, b) => v * c[b])))) / rest.length;
+    const key = i1 => `${nv}_${cs}_${i1 ? 1 : 0}`, pv = i1 => { const kk = key(i1), lp = PSS.lp[kk], sp = PSS.sp[kk], ss = PSS.ss[kk], ls = Math.log(F), cc = F > ss ? sp : lp; let x = 0; cc.forEach((ci, i) => x += ci * ls ** i); return 1 - pnorm(x); };
+    const ok = nv <= 10; return { F, k: nv, case: cs, lower: ok ? PSS.cv[key(false)] : null, upper: ok ? PSS.cv[key(true)] : null, pct: PSS.pct, pI0: ok ? pv(false) : NaN, pI1: ok ? pv(true) : NaN, ect: o.b[U.nd], ectSe: o.se[U.nd], ectT: o.t[U.nd], uecm: o };
+  }
+
+  /* ---------- GARCH(p,q) / GJR-GARCH dengan rata-rata konstan, distribusi normal (seperti paket Python arch) ---------- */
+  function garchVar(par, e, p, o, q, bc) {
+    const om = par[0], al = par.slice(1, 1 + p), ga = par.slice(1 + p, 1 + p + o), be = par.slice(1 + p + o, 1 + p + o + q), n = e.length, s2 = new Float64Array(n);
+    for (let t = 0; t < n; t++) { let v = om; for (let i = 1; i <= p; i++) v += al[i - 1] * (t - i >= 0 ? e[t - i] * e[t - i] : bc); for (let i = 1; i <= o; i++) v += ga[i - 1] * (t - i >= 0 ? (e[t - i] < 0 ? e[t - i] * e[t - i] : 0) : .5 * bc); for (let j = 1; j <= q; j++) v += be[j - 1] * (t - j >= 0 ? s2[t - j] : bc); s2[t] = v; }
+    return s2;
+  }
+  function garch(y, opt = {}) {
+    const p = opt.p != null ? +opt.p : 1, o = opt.o != null ? +opt.o : 0, q = opt.q != null ? +opt.q : 1, n = y.length, my = mean(y), r0 = y.map(v => v - my);
+    const tau = Math.min(75, n), w = [...Array(tau)].map((_, i) => .94 ** i), sw = sum(w), bc = sum(w.map((wi, i) => wi * r0[i] * r0[i])) / sw;
+    const ll = th => { const mu = th[0], e = y.map(v => v - mu), s2 = garchVar(th.slice(1), e, p, o, q, bc); let L = 0; for (let t = 0; t < n; t++) { if (!(s2[t] > 0)) return -Infinity; L += -.5 * (Math.log(2 * Math.PI) + Math.log(s2[t]) + e[t] * e[t] / s2[t]); } return L; };
+    const llt = th => { const mu = th[0], e = y.map(v => v - mu), s2 = garchVar(th.slice(1), e, p, o, q, bc); return e.map((v, t) => -.5 * (Math.log(2 * Math.PI) + Math.log(s2[t]) + v * v / s2[t])); };
+    const vy = mean(r0.map(v => v * v)), k = p + o + q;
+    /* reparametrisasi: ω = e^u, (α, γ/2, β, sisa) = softmax → positif dan persistensi < 1 */
+    const unpack = u => { const ex = [...u.slice(2), 0].map(Math.exp), tot = sum(ex), sh = ex.slice(0, k).map(v => v / tot); const al = sh.slice(0, p), ga = sh.slice(p, p + o).map(v => 2 * v), be = sh.slice(p + o); return [u[0], Math.exp(u[1]), ...al, ...ga, ...be]; };
+    const a0 = .05, g0 = o ? .05 : 0, b0 = .9 - (o ? .025 : 0), start = [my, Math.log(vy * (1 - a0 - g0 / 2 - b0)), ...Array(p).fill(Math.log(a0 / p / (1 - a0 - g0 / 2 - b0) * 1)), ...Array(o).fill(Math.log(g0 / 2 / o / (1 - a0 - g0 / 2 - b0))), ...Array(q).fill(Math.log(b0 / q / (1 - a0 - g0 / 2 - b0)))];
+    const r = bfgs(u => -ll(unpack(u)), start, 500);
+    let th = unpack(r.x);
+    const fo = t => { const om = t[1], a = t.slice(2, 2 + p), g = t.slice(2 + p, 2 + p + o), b = t.slice(2 + p + o); if (om <= 0 || a.some(v => v < 0) || b.some(v => v < 0) || a.some((v, i) => i < o && v + g[i] < 0) || sum(a) + .5 * sum(g) + sum(b) >= 1) return Infinity; return -ll(t); };
+    const pol = bfgs(fo, th, 300); if (pol.fx < fo(th)) th = pol.x;
+    const L = ll(th), m = th.length;
+    /* kovarians: Hessian numerik (dibagi n) dan skor per observasi; robust = sandwich Bollerslev–Wooldridge */
+    /* langkah turunan numerik seperti statsmodels approx_hess3 / approx_fprime (dipakai arch) */
+    const EPS = 2.220446049250313e-16, hs = th.map(v => Math.pow(EPS, .25) * Math.max(Math.abs(v), .1)), hf = th.map(v => Math.sqrt(EPS) * Math.max(Math.abs(v), .1));
+    const H = th.map((_, i) => th.map((_, j) => { const f = (di, dj) => { const c = th.slice(); c[i] += di; c[j] += dj; return ll(c); }; return (f(hs[i], hs[j]) - f(hs[i], -hs[j]) - f(-hs[i], hs[j]) + f(-hs[i], -hs[j])) / (4 * hs[i] * hs[j]) / n; }));
+    const Hi = inv(H), l0 = llt(th), S = th.map((_, i) => { const a = th.slice(); a[i] += hf[i]; const la = llt(a); return la.map((v, t) => (v - l0[t]) / hf[i]); });
+    const Sm = S.map(r => mean(r)), Jm = th.map((_, i) => th.map((_, j) => sum(S[i].map((v, t) => (v - Sm[i]) * (S[j][t] - Sm[j]))) / (n - 1))); /* np.cov skor, seperti arch */
+    const Vc = Hi.map(r => r.map(v => -v / n)), Vr = mm(mm(Hi, Jm), Hi).map(r => r.map(v => v / n));
+    const e = y.map(v => v - th[0]), s2 = garchVar(th.slice(1), e, p, o, q, bc);
+    const names = ["mu", "omega", ...[...Array(p)].map((_, i) => `alpha[${i + 1}]`), ...[...Array(o)].map((_, i) => `gamma[${i + 1}]`), ...[...Array(q)].map((_, i) => `beta[${i + 1}]`)];
+    const persist = sum(th.slice(2, 2 + p)) + .5 * sum(th.slice(2 + p, 2 + p + o)) + sum(th.slice(2 + p + o));
+    function forecast(h) { const om = th[1], a = th.slice(2, 2 + p), g = th.slice(2 + p, 2 + p + o), b = th.slice(2 + p + o), E2 = Array.from(e, v => v * v), S2 = Array.from(s2), N2 = Array.from(e, v => v < 0 ? v * v : 0), out = [];
+      for (let k2 = 1; k2 <= h; k2++) { const T0 = E2.length; let v = om; for (let i = 1; i <= p; i++) v += a[i - 1] * E2[T0 - i]; for (let i = 1; i <= o; i++) v += g[i - 1] * N2[T0 - i]; for (let j = 1; j <= q; j++) v += b[j - 1] * S2[T0 - j]; out.push(v); E2.push(v); N2.push(.5 * v); S2.push(v); } return out; }
+    return { params: th, names, seC: Vc.map((r, i) => Math.sqrt(r[i])), seR: Vr.map((r, i) => Math.sqrt(r[i])), loglik: L, aic: -2 * L + 2 * m, bic: -2 * L + Math.log(n) * m, n, s2: Array.from(s2), e, std: e.map((v, t) => v / Math.sqrt(s2[t])), persist, uncond: th[1] / (1 - persist), forecast, bc };
+  }
+  /* uji ARCH-LM Engle (seperti statsmodels het_arch) */
+  function archLM(e, L) { const e2 = e.map(v => v * v), X = [], y = []; for (let t = L; t < e2.length; t++) { X.push([1, ...[...Array(L)].map((_, j) => e2[t - j - 1])]); y.push(e2[t]); } const o = ols(X, y), my = mean(y), r2 = 1 - o.ssr / sum(y.map(v => (v - my) ** 2)), LM = y.length * r2, F = (r2 / L) / ((1 - r2) / (y.length - L - 1)); return { LM, p: SFp.chi2p(LM, L), F, pF: SFp.fp(F, L, y.length - L - 1), L }; }
+  return { garch, archLM, ardl, ardlSelect, uecm, bounds, irfSE, johansen, vecm, kron, pnorm, qnorm, ols, mackP, mackCrit, adf, kpss, purtest, coint, panelCoint, granger, pgranger, varFit, varSelect, irf, fevd, varGranger, companionEig, acf, pacf, ljung, arima, chol, det };
 }
 if (typeof module !== "undefined") module.exports = { makeTS };

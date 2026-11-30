@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.22.0 — 2026-11-30
+- Alat baru **ARDL dan uji kointegrasi bounds (Pesaran–Shin–Smith)**: pemilihan orde otomatis (AIC/SC/HQ, sampel sama), estimasi ARDL, uji bounds F kasus 1–5 dengan batas I(0)/I(1) dan nilai p asimtotik, koefisien jangka panjang (galat baku metode delta), dan UECM jangka pendek dengan koefisien ECT.
+- Alat baru **volatilitas ARCH/GARCH**: uji ARCH-LM Engle, GARCH(p,q) dan GJR-GARCH(1,1) dengan maximum likelihood, galat baku robust Bollerslev–Wooldridge atau klasik, grafik volatilitas bersyarat, diagnostik residu terstandar (ARCH-LM, Ljung–Box residu²), dan ramalan volatilitas.
+- Verifikasi: ARDL, uji bounds, dan koefisien jangka panjang identik dengan statsmodels; GARCH (log likelihood, parameter, ramalan) identik dengan paket Python arch, galat baku selisih ≤ 1e-4 karena turunan numerik; ARCH-LM identik dengan statsmodels het_arch; uji otomatis `tests/v322.test.js`.
+- Panduan (bab Deret waktu, subbab ARDL dan GARCH) dan rujukan (Pesaran dkk. 2001; Engle 1982; Bollerslev 1986; Glosten dkk. 1993; Bollerslev & Wooldridge 1992) diperbarui; PDF dibangun ulang.
+
 ## 3.21.0 — 2026-11-30
 - Alat baru **Kointegrasi Johansen dan VECM** (modul Sains & teknik): uji trace dan maximum eigenvalue dengan nilai kritis MacKinnon–Haug–Michelis, pemilihan rank otomatis (trace 5%), estimasi VECM (β dinormalisasi beserta galat baku, α kecepatan penyesuaian, Γ jangka pendek, konstanta) untuk kasus 1, 2, dan 3, serta persamaan koreksi galat (ECT).
 - **VAR**: respons impuls kini disertai selang kepercayaan 95% asimtotik (Lütkepohl, 2005), respons signifikan ditebalkan.
