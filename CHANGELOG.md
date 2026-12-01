@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.24.0 — 2026-12-01
+- **Tata letak grafik** untuk semua grafik di aplikasi (tombol *⚙ Tata letak* di atas setiap grafik): font (Times New Roman, Arial, Calibri, Georgia, Cambria), ukuran huruf 60–250%, skala grafik, geser label dengan diseret dan geser seluruh grafik; titik, batang, garis, dan nilai data tidak dapat diubah. **Ukuran keluaran**: jurnal 1 kolom 8,5 cm, lebar teks A4 17 cm, setengah A4 16 × 12 cm, satu halaman A4 16 × 24 cm, A4 lanskap, slide 16:9 dan 4:3, dengan cek ukuran huruf terkecil saat dicetak (pt), tombol penyesuaian otomatis (≥ 8 pt paper, ≥ 14 pt slide; aturan praktis), saran ukuran dari bentuk grafik, ekspor PNG 300 dpi dan SVG berukuran fisik (cm). Pengaturan tersimpan per grafik.
+- Peta panas korelasi: label variabel panjang tidak lagi dipotong pada 22 karakter (hingga 36).
+- **Gambar mini (thumbnail) jenis grafik** di semua pilihan grafik: kartu Statistik › Visualize (9 jenis), Galeri grafik (17 jenis, termasuk hierarki ISM, graf jaringan, Gantt), dan tombol tampilan cepat tabel. Digambar SVG dengan token warna (ikut tema dan mode gelap).
+- **Sertakan/kecualikan variabel**: Heatmap korelasi kini punya daftar centang variabel (variabel baru otomatis ikut), dengan tombol *Sertakan semua* / *Kecualikan semua*; variabel yang dikecualikan disebut di catatan grafik. Tombol yang sama ada di peta SOM dan grid kurva. Galeri grafik mendapat pilihan *Kolom ditampilkan* dan impor .xlsx/.xls.
+- **Dataset (Statistik/PLS-SEM/CB-SEM)**: tombol *Buka Excel/CSV…* kini membuka berkas Excel **.xlsx** dan **.xls** (Excel 97–2003) selain CSV/TSV. Bila buku kerja berisi beberapa sheet, pilih sheet dari menu *Sheet*; baris kosong di awal/akhir dibuang, angka dinormalkan (15 digit bermakna), nilai rumus memakai hasil tersimpan.
+- Pembaca .xls baru (BIFF8 dalam berkas majemuk OLE2: SST beserta CONTINUE, LABELSST, NUMBER, RK, MULRK, LABEL, FORMULA/STRING, BOOLERR, mini stream) juga dipakai oleh impor MCDM, widget Data di kanvas, dan Ekspor–impor.
+- Verifikasi: isi sel identik dengan xlrd 2.0 untuk berkas buatan xlwt (1.093 baris, teks 9.000 karakter, Unicode) dan LibreOffice (rumus, MULRK); uji otomatis `tests/v324.test.js` dengan berkas contoh di `tests/fixtures/`.
+
 ## 3.23.0 — 2026-12-01
 - **Statistik › Visualize** mendapat tiga grafik lanjutan untuk publikasi:
   - **Scatter berzona**: titik per zona/kelompok dengan bidang selubung cembung (convex hull) berwarna, label zona, label titik (ujung kiri–kanan tiap zona, semua, atau daftar pilihan), rerata per label, dan panel kecil per zona dengan skala sendiri.

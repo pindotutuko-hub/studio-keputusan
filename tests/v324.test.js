@@ -1,0 +1,42 @@
+// v3.24: gambar mini jenis grafik, sertakan/kecualikan variabel, impor Excel .xls (BIFF8/OLE2) dan .xlsx ke Dataset — angka acuan dari xlrd 2.0 (Python); berkas uji dibuat xlwt dan LibreOffice
+const { JSDOM, VirtualConsole } = require('jsdom');
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const html = '<!doctype html><html><head></head><body>' + fs.readFileSync(path.join(__dirname, '..', 'app.html'), 'utf8') + '</body></html>';
+const errs = []; const vc = new VirtualConsole(); vc.on('jsdomError', e => { if (!/scrollTo/.test(e.message)) errs.push(e.message); });
+const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://localhost/', virtualConsole: vc });
+const w = dom.window; w.scrollTo = () => {};
+const near = (a, b, t = 1e-9, m = '') => assert(Math.abs(a - b) <= t * Math.max(1, Math.abs(b)), `${m} ${a} != ${b}`);
+const eq = (a, b, m) => assert.strictEqual(JSON.stringify(a), JSON.stringify(b), m);
+const trim = r => { r = r.slice(); while (r.length && r[r.length - 1] === '') r.pop(); return r; };
+const ab = f => { const b = fs.readFileSync(path.join(__dirname, 'fixtures', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+const X = {"kecil":[["A","B"],["1","2.5"],["-3","teks"]],"lo_names":["Data","Lain"],"lo_n":[200,2],"lo_rows":[["Kota","Zona","HDD","CDD","U_dinding","WWR","Pemanasan","Pendinginan","Total","CO2","","rumus"],["Kota A1","1 Sangat panas","674","844","0.15","10","6.24","18.63","24.87","8.95","","0.3"],["Kota A1","1 Sangat panas","674","844","0.15","20","6.46","20.68","27.15","9.85","",""],["Kota A1","1 Sangat panas","674","844","0.15","30","6.76","23.08","29.84","10.91","",""],["Kota A1","1 Sangat panas","674","844","0.25","10","7.68","16.98","24.66","8.51","",""],["Kota B6","2 Panas","1388","936","0.45","10","21.99","16.31","38.29","10.81","",""]],"lo_lain":[["x","y"],["1","0.3"]]};
+setTimeout(() => {
+  const k = w.__readXls(ab('excel-kecil.xls')); eq(k.map(s => s.name), ['Kecil'], 'sheet (mini stream)'); eq(k[0].rows.map(trim), X.kecil.map(trim), 'isi kecil');
+  const L = w.__readXls(ab('excel-libreoffice.xls')); eq(L.map(s => s.name), X.lo_names, 'nama sheet'); eq(L.map(s => s.rows.length), X.lo_n, 'jumlah baris');
+  eq([...L[0].rows.slice(0, 5), L[0].rows[L[0].rows.length - 1]].map(trim), X.lo_rows.map(trim), 'isi sheet Data (MULRK, rumus tersimpan)'); eq(L[1].rows.map(trim), X.lo_lain.map(trim), 'sheet Lain');
+  eq(w.__rowsToTSV([[], ['a', 'b\tc'], ['1', ''], ['', ''], []]), 'a\tb c\n1\t', 'baris kosong & tab dibuang');
+  assert.throws(() => w.__readXls(new ArrayBuffer(600)), /tidak valid/);
+  assert(/accept="\.xlsx,\.xls,\.csv/.test(html) && /Buka Excel\/CSV…/.test(html));
+  const d = w.document, step = s => d.querySelector(`.rail button[data-step="${s}"]`).click();
+  step('ss-data'); d.querySelector('.dsSample').click(); step('ss-viz'); d.querySelector('[data-svt="heat"]').click();
+  assert.strictEqual(d.querySelectorAll('#v27_ss_viz .svt svg.chthumb').length, d.querySelectorAll('#v27_ss_viz .svt').length, 'gambar mini tiap kartu Visualize');
+  const n0 = d.querySelectorAll('input[data-svx="hex"]').length, cells = () => d.querySelectorAll('#svFig rect').length; assert.strictEqual(cells(), n0 * n0);
+  const x = d.querySelector('input[data-svx="hex"][value="KH1"]'); x.checked = false; x.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.strictEqual(cells(), (n0 - 1) ** 2, 'satu variabel dikecualikan'); assert(/Dikecualikan: KH1/.test(d.querySelector('#v27_ss_viz').textContent));
+  d.querySelector('[data-svset="hex|x|none"]').click(); assert(/Centang minimal dua/.test(d.querySelector('#svFig').textContent));
+  d.querySelector('[data-svset="hex|x|all"]').click(); assert.strictEqual(cells(), n0 * n0, 'sertakan semua');
+  for (const k of ['bar','hbar','lolli','stack','tornado','line','area','pie','donut','radar','scatter','hist','box','heat','m:ism','m:sna','m:cpm','qq','zone','facet','som','table']) assert(/^<svg class="chthumb"/.test(w.__CH.thumb(k)), 'thumb ' + k);
+  // tata letak: ukuran keluaran, skala huruf, keterbacaan (pt)
+  const C = w.__CHL, mk = () => { const s = d.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 640 380'); s.innerHTML = '<g font-size="11"><text x="1" y="1">a</text></g><text font-size="12" font-family="JetBrains Mono" transform="rotate(-90)">b</text><circle cx="5" cy="5" r="4"/>'; return s; };
+  let s = mk(), r = C.apply(s, { ff: '', fs: 1, z: 1, sz: 'teks', px: 0, py: 0, mv: {} });
+  assert.strictEqual(s.getAttribute('viewBox'), '-19.2 -19.2 678.4 418.4', 'bingkai 17 cm dengan margin 3%'); near(r.min, 11 * (17 / 678.4) / 2.54 * 72, 1e-9, 'pt terkecil'); assert.strictEqual(s.dataset.pw, '2008');
+  r = C.apply(s, { ff: 'Arial, Helvetica, sans-serif', fs: 1.5, z: 1, sz: 'halfa4', px: 0, py: 0, mv: { 1: [10, 5, 'b'] } });
+  const vb = s.getAttribute('viewBox').split(' ').map(Number); near(vb[3] / vb[2], 12 / 16, 1e-6, 'rasio setengah A4'); assert.strictEqual(s.querySelector('g').getAttribute('font-size'), '16.5');
+  assert.strictEqual(s.querySelectorAll('text')[1].getAttribute('font-family'), 'Arial, Helvetica, sans-serif'); assert.strictEqual(s.querySelectorAll('text')[1].getAttribute('transform'), 'translate(10.0 5.0) rotate(-90)', 'geser teks');
+  assert.strictEqual(s.querySelector('circle').getAttribute('cx'), '5', 'data tidak berubah'); assert.strictEqual(s.dataset.hcm, '12');
+  r = C.apply(s, { ff: '', fs: 1, z: 1, sz: 'asli', px: 0, py: 0, mv: { 1: [10, 5, 'lain'] } }); assert.strictEqual(s.getAttribute('viewBox'), '0 0 640 380', 'kembali asli');
+  assert.strictEqual(s.querySelectorAll('text')[1].getAttribute('transform'), 'rotate(-90)', 'geser diabaikan bila teks berbeda'); assert.strictEqual(s.querySelectorAll('text')[1].getAttribute('font-family'), 'JetBrains Mono');
+  assert.strictEqual(C.suggest(mk()), 'teks'); const tall = mk(); tall.setAttribute('viewBox', '0 0 500 900'); assert.strictEqual(C.suggest(tall), 'a4');
+  setTimeout(() => { assert(d.querySelector('#svFig').previousElementSibling.classList.contains('chlwrap'), 'tombol Tata letak'); assert.deepStrictEqual(errs, []); console.log('v3.24 OK'); process.exit(0); }, 400); return;
+  assert.deepStrictEqual(errs, []); console.log('v3.24 OK'); process.exit(0);
+}, 1500);

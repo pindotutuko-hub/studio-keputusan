@@ -112,3 +112,9 @@ Langkah menambah analisis baru (v2.7+): tulis modul seperti pola di atas → `re
 
 ## v3.23 — grafik lanjutan Statistik › Visualize
 Blok `/* v3.23 — VISUALISASI LANJUTAN */` setelah handler `#v27_ss_viz`: mesin murni `SVX` (`hull` rantai monoton Andrew, `area`, `polyfit`, `fit` kurva + titik minimum, `som` batch Kohonen dengan U-matrix/QE/TE, `somSize`, `seq` warna dari token `--sq0…--sq4`), grafik `CH.zones`/`CH.zpanel`, `CH.facets`, `CH.hexmaps`, penyusun data `svZoneData`, `svFacetData`, `svSomData` (cache `SVSOM`), dan contoh `svClimSample()`. Jenis grafik didaftarkan di `SVT` (`zone`, `facet`, `som`); keadaan di `SV` (`sk-statviz-v1`). Uji: `tests/v323.test.js`.
+
+## v3.24 — gambar mini, sertakan/kecualikan, tata letak grafik, impor .xls
+- `CH.thumb(k)`: gambar mini SVG jenis grafik (Visualize `SVT`, Galeri `CTYPES`, tampilan cepat).
+- `svVarPick(key, daftar, aktif, label, ex)`: daftar centang sertakan/kecualikan (ex = simpan daftar yang dikecualikan).
+- Tata letak `CHL` (`sk-chlayout-v1`): MutationObserver memasang tombol *⚙ Tata letak* di atas setiap `.svgwrap`/`.chout`; `chlApply(svg, st)` hanya mengubah atribut font-size/font-family/transform teks dan viewBox (bingkai ukuran kertas `CHL_SIZES`), lalu menulis `data-wcm/hcm/pw/ph` yang dipakai `svgStandalone`/`dlSvgPng` (PNG 300 dpi). Elemen data tidak disentuh.
+- Impor Excel: `readXls` (BIFF8/OLE2, `cfbStream`), `readXlsx`, `rowsToTSV`; semuanya lewat `readTableFile`.
