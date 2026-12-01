@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.25.0 — 2026-12-01
+- **Menu baru 📊 Visualisasi (Pusat Visualisasi)**: katalog semua grafik dan diagram aplikasi (69 jenis) dalam satu halaman dengan gambar mini, pencarian, jumlah per kelompok, dan grup baru *Multivariat & lanjutan* serta *Di metode lain* (38 penunjuk ke grafik khusus metode, misalnya hierarki ISM, MICMAC, SWOT, Gantt, graf justifikasi, lintasan matahari, mawar angin, psikrometrik, diagram jalur SEM, dan widget kanvas). Galeri grafik di bilah atas memakai katalog yang sama.
+- **17 jenis grafik baru** langsung dari tabel/Excel: batang bertumpuk 100%, Pareto, waterfall, dumbbell, slope chart, treemap (squarified), sunburst, violin, ridgeline, Q-Q plot, gelembung, heatmap korelasi, Sankey, koordinat paralel, scatter berzona, grid kurva multi-seri, dan peta SOM. Semua ikut fitur Tata letak dan Sertakan/kecualikan kolom.
+- Verifikasi: KDE (violin, ridgeline) identik dengan numpy/scipy gaussian_kde dengan lebar pita Silverman = R bw.nrd0 (selisih ≤ 1e-16); luas treemap sebanding nilai; uji otomatis `tests/v325.test.js`. Rujukan baru: Silverman (1986), Bruls dkk. (2000), Inselberg (1985).
+
 ## 3.24.0 — 2026-12-01
 - **Tata letak grafik** untuk semua grafik di aplikasi (tombol *⚙ Tata letak* di atas setiap grafik): font (Times New Roman, Arial, Calibri, Georgia, Cambria), ukuran huruf 60–250%, skala grafik, geser label dengan diseret dan geser seluruh grafik; titik, batang, garis, dan nilai data tidak dapat diubah. **Ukuran keluaran**: jurnal 1 kolom 8,5 cm, lebar teks A4 17 cm, setengah A4 16 × 12 cm, satu halaman A4 16 × 24 cm, A4 lanskap, slide 16:9 dan 4:3, dengan cek ukuran huruf terkecil saat dicetak (pt), tombol penyesuaian otomatis (≥ 8 pt paper, ≥ 14 pt slide; aturan praktis), saran ukuran dari bentuk grafik, ekspor PNG 300 dpi dan SVG berukuran fisik (cm). Pengaturan tersimpan per grafik.
 - Peta panas korelasi: label variabel panjang tidak lagi dipotong pada 22 karakter (hingga 36).
