@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.23.0 — 2026-12-01
+- **Statistik › Visualize** mendapat tiga grafik lanjutan untuk publikasi:
+  - **Scatter berzona**: titik per zona/kelompok dengan bidang selubung cembung (convex hull) berwarna, label zona, label titik (ujung kiri–kanan tiap zona, semua, atau daftar pilihan), rerata per label, dan panel kecil per zona dengan skala sendiri.
+  - **Grid kurva multi-seri (small multiples)**: panel per kelompok, beberapa variabel Y (panel bawah) dan Y kedua (panel atas), gaya garis per kelompok (mis. WWR) dengan penanda titik data, kurva polinomial orde 2/linear/sambung titik, titik minimum kurva (×), garis acuan X, skala Y bersama atau per panel; CSV titik minimum beserta R².
+  - **Peta SOM heksagonal**: Self-Organizing Map algoritma batch (tetangga Gauss, inisialisasi linear PCA, deterministik), U-matrix, peta jumlah anggota, bidang komponen setiap variabel dalam satuan asli, label kelompok terbanyak per node, quantization dan topographic error; CSV bobot node.
+  - Tombol **Muat contoh iklim–energi**: dataset ilustratif 52 kota fiktif × 6 zona × 7 nilai U dinding × 3 WWR (bukan data nyata).
+- Verifikasi: SOM (bobot node, U-matrix, QE, TE, hits) identik dengan implementasi numpy independen (selisih ≤ 1e-15); koefisien kurva dan puncak parabola identik dengan numpy.polyfit; selubung cembung sama dengan scipy ConvexHull; uji otomatis `tests/v323.test.js`.
+- Rujukan baru (Kohonen 1982, 2001; Ultsch & Siemon 1990; Vesanto dkk. 2000; Kiviluoto 1996; Andrew 1979; Tufte 1983), glosarium (SOM, U-matrix, convex hull, small multiples), bab panduan “Grafik lanjutan”, dan PDF dibangun ulang.
+
 ## 3.22.0 — 2026-11-30
 - Alat baru **ARDL dan uji kointegrasi bounds (Pesaran–Shin–Smith)**: pemilihan orde otomatis (AIC/SC/HQ, sampel sama), estimasi ARDL, uji bounds F kasus 1–5 dengan batas I(0)/I(1) dan nilai p asimtotik, koefisien jangka panjang (galat baku metode delta), dan UECM jangka pendek dengan koefisien ECT.
 - Alat baru **volatilitas ARCH/GARCH**: uji ARCH-LM Engle, GARCH(p,q) dan GJR-GARCH(1,1) dengan maximum likelihood, galat baku robust Bollerslev–Wooldridge atau klasik, grafik volatilitas bersyarat, diagnostik residu terstandar (ARCH-LM, Ljung–Box residu²), dan ramalan volatilitas.

@@ -109,3 +109,6 @@ Angka acuan di `tests/smoke.test.js` sudah dicocokkan dengan NetworkX, Shapely, 
 | `manSections()` / `window.__manualDoc()` | Isi panduan; PDF dibangun dengan `node tools/build-manual.js` (mengisi `MAN_PAGES`). |
 
 Langkah menambah analisis baru (v2.7+): tulis modul seperti pola di atas → `regModule(...)` → `V27_NEW[...]` → `MINFO[k]` (panduan) → `CREDIT[k]` (rujukan terverifikasi) → `regStore({...})` → bila ada tabel hasil, `TSVX[key]` + `XLSHEETS.push([k, judul, key])` → uji di `tests/v27.test.js` → `node tools/build-manual.js` agar panduan/PDF ikut diperbarui.
+
+## v3.23 — grafik lanjutan Statistik › Visualize
+Blok `/* v3.23 — VISUALISASI LANJUTAN */` setelah handler `#v27_ss_viz`: mesin murni `SVX` (`hull` rantai monoton Andrew, `area`, `polyfit`, `fit` kurva + titik minimum, `som` batch Kohonen dengan U-matrix/QE/TE, `somSize`, `seq` warna dari token `--sq0…--sq4`), grafik `CH.zones`/`CH.zpanel`, `CH.facets`, `CH.hexmaps`, penyusun data `svZoneData`, `svFacetData`, `svSomData` (cache `SVSOM`), dan contoh `svClimSample()`. Jenis grafik didaftarkan di `SVT` (`zone`, `facet`, `som`); keadaan di `SV` (`sk-statviz-v1`). Uji: `tests/v323.test.js`.
