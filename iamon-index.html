@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Pindo Tutuko">
+<title>Monitoring IA Prodi Arsitektur</title>
+<!--PT_CFG-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lembar kerja penjaminan mutu — jernih, faktual, siap diaudit asesor
+   IDEA: daftar gambar (drawing register) arsitek — tiap IA satu baris register, status seperti stempel revisi
+   PICTURE: matriks cakupan 18 jenis IA × prodi, sel berisi jumlah kegiatan; celah tampak kosong
+   COLOUR and TYPE: putih, tinta #101418, satu slab kuning #ffd84a di angka kunci, slate; Manrope
+   LAYOUT: angka kunci + matriks di layar pertama, lalu tab Kegiatan, Kriteria, Katalog, Panduan */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#2a323a);--soft:light-dark(#f4f6f8,#171d23);--y:#ffd84a;--yi:#101418;--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#b45309,#f5b04a);--bad:light-dark(#b42318,#ff7a6e);--card:light-dark(#fff,#141a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0;text-wrap:balance;font-weight:800}
+h2{font-size:22px;margin:0 0 12px;line-height:1.2}
+h3{font-size:17px;margin:18px 0 6px}
+.sub{color:var(--mut);margin:6px 0 0;font-size:15px}
+header.band{border-bottom:1px solid var(--line);padding-bottom:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+.mode{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}.dot.on{background:var(--ok)}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:16px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:600 15px Manrope,sans-serif;color:var(--mut);cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+button,.btn{font:600 15px Manrope,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.dan{color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+.hint{font-size:13px;color:var(--mut);font-weight:400}
+.kpis{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kpi b{display:block;font-size:clamp(28px,4vw,44px);line-height:1;font-weight:800;white-space:nowrap}
+.kpi span{font-size:14px;color:var(--mut)}
+.kpi.key{background:var(--y);border-color:var(--y);color:var(--yi)}.kpi.key span{color:#3a3a2a}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx td.c{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;width:56px}
+.c0{color:var(--mut);background:repeating-linear-gradient(45deg,transparent 0 5px,var(--soft) 5px 10px)}
+.c1{background:light-dark(#fff3c4,#3b3315)}.c2{background:light-dark(#ffe58a,#5a4a14)}.c3{background:var(--y);color:var(--yi)}
+.grp td{background:var(--soft);font-weight:700;font-size:13px}
+.na{color:var(--mut);font-weight:400}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.s-rencana{color:var(--mut)}.s-ia{color:light-dark(#3559c7,#8fa8ff)}.s-laksana{color:var(--warn)}.s-lapor{color:light-dark(#7a3fb0,#c69bff)}.s-selesai{color:var(--ok)}
+.late{color:var(--bad);font-weight:700;font-size:13px}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.list tr{cursor:pointer}.list tr:hover td{background:var(--soft)}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:12px;text-align:center;color:var(--mut)}
+.panel{display:none}.panel.on{display:block}
+dialog{border:0;border-radius:14px;padding:0;width:min(920px,96vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(16,20,24,.55)}
+.dh{position:sticky;top:0;background:var(--bg);padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;z-index:2}
+.db{padding:18px 20px}
+.df{position:sticky;bottom:0;background:var(--bg);padding:12px 20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.fg .w{grid-column:1/-1}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:16px 0 0}
+legend{font-weight:700;padding:0 6px;font-size:15px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-weight:500;font-size:15px}
+.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px;accent-color:#101418}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.steps label{margin:0;cursor:pointer}
+.steps input{position:absolute;opacity:0;width:1px;height:1px}
+.steps span{display:inline-block;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;min-height:44px;line-height:24px}
+.steps input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps input:focus-visible+span{outline:3px solid var(--y)}
+.kv{display:grid;grid-template-columns:12em minmax(0,1fr);gap:4px 14px;font-size:15px}
+.kv dt{color:var(--mut);font-weight:600}.kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cat article{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.cat h3{margin:0 0 4px}
+.tag{display:inline-block;font-size:12px;background:var(--soft);border-radius:6px;padding:2px 7px;margin:2px 3px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.prose{max-width:760px}.prose li{margin:4px 0}
+footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .q{grid-column:1/-1}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.key{grid-column:1/-1}.fg{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<script type="application/json" id="state">{"v":1,"settings":{},"items":[]}</script>
+<header class="band"><div class="wrap">
+ <div class="top">
+  <div><h1>Monitoring Implementation Arrangement</h1>
+  <p class="sub">Program Studi Sarjana &amp; Magister Arsitektur, Universitas Merdeka Malang · pendukung borang LAM DEPILAR</p></div>
+  <div class="row"><span id="srvnav" class="row" style="display:none;gap:8px"></span><span class="mode"><i class="dot" id="mdot"></i><span id="mtext">Penyimpanan: memeriksa…</span></span><button class="pri" id="bAdd">+ Kegiatan baru</button></div>
+ </div>
+ <nav role="tablist" id="tabs">
+  <button role="tab" data-t="dasbor" aria-selected="true">Dasbor</button>
+  <button role="tab" data-t="kegiatan" aria-selected="false">Kegiatan</button>
+  <button role="tab" data-t="kriteria" aria-selected="false">Rekap kriteria</button>
+  <button role="tab" data-t="katalog" aria-selected="false">Katalog IA</button>
+  <button role="tab" data-t="data" aria-selected="false">Data &amp; pengaturan</button>
+  <button role="tab" data-t="panduan" aria-selected="false">Panduan</button>
+ </nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <section class="panel on" id="p-dasbor">
+  <div class="row" style="margin-bottom:14px"><div style="width:220px"><label for="fTS">Tahun akademik</label><select id="fTS"></select></div><div style="width:160px"><label for="fPD">Prodi</label><select id="fPD"><option value="">S1 + S2</option><option>S1</option><option>S2</option></select></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+   <div><h2>Cakupan 18 jenis IA</h2><p class="hint" style="margin:-6px 0 10px">Angka = jumlah kegiatan. Sel bergaris = belum ada kegiatan (celah bukti). Sel abu "–" = jenis IA tidak berlaku untuk prodi itu.</p><div class="scroll"><table class="mx" id="mx"></table></div></div>
+   <div><h2>Perlu tindakan</h2><div id="todo"></div><h2 style="margin-top:22px">Tahapan</h2><div id="stg"></div></div>
+  </div>
+ </section>
+
+ <section class="panel" id="p-kegiatan">
+  <div class="filters">
+   <div class="q"><label for="q">Cari</label><input id="q" type="search" placeholder="Nama kegiatan, mitra, nomor IA, PIC…"></div>
+   <div><label for="kTS">Tahun akademik</label><select id="kTS"></select></div>
+   <div><label for="kPD">Prodi</label><select id="kPD"><option value="">Semua</option><option>S1</option><option>S2</option></select></div>
+   <div><label for="kIA">Jenis IA</label><select id="kIA"></select></div>
+   <div><label for="kST">Tahap</label><select id="kST"></select></div>
+  </div>
+  <div id="klist"></div>
+ </section>
+
+ <section class="panel" id="p-kriteria">
+  <h2>Rekap per kriteria borang</h2>
+  <p class="hint prose" style="margin-top:-6px">Nama kriteria memakai nama kriteria umum sesuai Daftar IA. Cocokkan dengan nomor butir pada instrumen / Simulasi Borang LAM DEPILAR terbaru. Satu kegiatan dihitung di setiap kriteria yang didukung jenis IA-nya.</p>
+  <div class="row" style="margin-bottom:12px"><div style="width:220px"><label for="rTS">Tahun akademik</label><select id="rTS"></select></div></div>
+  <div class="scroll"><table class="stack" id="rk"></table></div>
+  <h2 style="margin-top:28px">Lingkup mitra</h2>
+  <div class="scroll"><table class="stack" id="rl"></table></div>
+ </section>
+
+ <section class="panel" id="p-katalog"><h2>Katalog jenis IA</h2><p class="hint" style="margin-top:-6px">Diambil dari Daftar IA dan templat IA-01 s.d. IA-18. Tombol "Catat" membuka formulir dengan jenis IA terpilih.</p><div class="cat" id="cat"></div></section>
+
+ <section class="panel" id="p-data">
+  <div class="grid2">
+   <div>
+    <h2>Pengaturan prodi</h2>
+    <p class="hint" style="margin-top:-6px">Dipakai untuk menyusun nomor IA: IA-xx/[kode prodi]/UNMER/[bulan romawi]/[tahun]. Kosongkan bila belum pasti; nomor akan menampilkan [kode prodi].</p>
+    <div class="fg">
+     <div><label for="sK1">Kode prodi S1</label><input id="sK1"></div>
+     <div><label for="sK2">Kode prodi S2</label><input id="sK2"></div>
+     <div><label for="sKp1">Kaprodi S1</label><input id="sKp1"></div>
+     <div><label for="sKp2">Kaprodi S2</label><input id="sKp2"></div>
+     <div><label for="sBL">Batas laporan baku (hari setelah kegiatan)</label><input id="sBL" type="number" min="1" max="120"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="bSet">Simpan pengaturan</button></div>
+   </div>
+   <div>
+    <h2>Ekspor &amp; cadangan</h2>
+    <div class="row"><button id="bCSV">Unduh CSV (Excel)</button><button id="bCSVc">Salin CSV</button></div>
+    <div class="row" style="margin-top:10px"><button id="bJSON">Unduh cadangan JSON</button><label class="btn" for="fImp" style="margin:0;display:inline-flex;align-items:center">Pulihkan dari JSON</label><input type="file" id="fImp" accept=".json,application/json" style="display:none"></div>
+    <p class="hint">Cadangan JSON memuat seluruh kegiatan dan pengaturan. Memulihkan akan menggantikan data saat ini.</p>
+    <h3>Hapus semua data</h3>
+    <button class="dan" id="bWipe">Kosongkan data…</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel prose" id="p-panduan">
+  <h2>Panduan penggunaan</h2>
+  <h3>Tujuan</h3>
+  <p>Aplikasi ini memantau pelaksanaan kegiatan kerja sama prodi yang didokumentasikan dengan Implementation Arrangement (IA) IA-01 s.d. IA-18, sejak perencanaan sampai bukti lengkap, agar setiap kegiatan siap dirujuk pada borang LAM DEPILAR.</p>
+  <h3>Alur kerja</h3>
+  <ol>
+   <li>Catat kegiatan baru: pilih jenis IA dan prodi. Satu IA untuk satu prodi; bila kegiatan diikuti S1 dan S2, buat dua entri (sesuai catatan Daftar IA).</li>
+   <li>Isi rujukan MoU/MoA/PKS, mitra, tanggal, PIC, keterkaitan MK/CPL, dan rincian khusus jenis IA (mengikuti baris "Rincian Kegiatan" pada templat).</li>
+   <li>Perbarui tahap: Rencana → IA ditandatangani → Pelaksanaan → Pelaporan → Selesai.</li>
+   <li>Centang bukti yang sudah tersedia dan tempel tautan folder bukti (mis. Google Drive).</li>
+   <li>Pakai "Salin isian IA" pada detail kegiatan untuk menyalin isian tabel IA ke dokumen Word templat.</li>
+  </ol>
+  <h3>Cara membaca indikator</h3>
+  <ul>
+   <li><b>Kelengkapan bukti</b> = jumlah butir bukti dan luaran yang dicentang dibagi seluruh butir untuk jenis IA itu. Butir bukti diambil dari kolom "Bukti pendamping IA" dan baris "Luaran" serta "Dokumentasi &amp; Pelaporan" templat.</li>
+   <li><b>Laporan terlambat</b>: tahap belum Selesai, butir laporan belum dicentang, dan hari ini melewati tanggal selesai ditambah batas laporan (baku 14 hari, dapat diubah per kegiatan; templat IA mengosongkan angka ini, jadi isi sesuai kesepakatan).</li>
+   <li><b>Celah cakupan</b>: jenis IA yang berlaku untuk prodi tetapi belum memiliki kegiatan pada tahun akademik terpilih.</li>
+   <li><b>Tahun akademik</b> dihitung dari tanggal mulai: Agustus–Juli. Semester gasal Agustus–Januari, genap Februari–Juli. Sesuaikan bila kalender akademik UNMER berbeda.</li>
+  </ul>
+  <h3>Batasan</h3>
+  <ul>
+   <li>Kriteria memakai nama umum (VMTS, Tata Pamong, Mahasiswa, SDM, Keuangan &amp; Sarpras, Pendidikan, Penelitian, PkM, Luaran, Kerja Sama, Penjaminan Mutu). Aplikasi tidak menetapkan nomor butir instrumen; cocokkan sendiri dengan instrumen terbaru.</li>
+   <li>Lingkup mitra (lokal/wilayah, nasional, internasional) diisi manual; aplikasi tidak memverifikasi status mitra.</li>
+   <li>Aplikasi tidak menyimpan berkas bukti, hanya status centang dan tautan.</li>
+   <li>Penyimpanan: di pindotutuko.id (Aplikasi Khusus) data tersimpan di server dan sama untuk semua pengguna yang login; peran Pembaca hanya dapat melihat, Pengelola dapat mencatat dan mengubah; setiap penyimpanan membuat salinan riwayat di server (30 terakhir). Bila dibuka sebagai artifact di Claude, data tersimpan di halaman dan terlihat oleh semua yang diberi akses. Bila dibuka sebagai berkas HTML lokal, data tersimpan di browser perangkat itu saja; rutin unduh cadangan JSON.</li>
+  </ul>
+ </section>
+</div></main>
+<footer class="band"><div class="wrap">Monitoring IA LAM DEPILAR · Prodi Arsitektur UNMER Malang · Dibuat oleh Pindo Tutuko</div></footer>
+
+<dialog id="dlg"><form id="frm" method="dialog"><div class="dh"><h2 id="dT" style="margin:0">Kegiatan</h2><button type="button" id="dX" aria-label="Tutup">Tutup</button></div><div class="db" id="dB"></div><div class="df" id="dF"></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const KR=['VMTS','Tata Pamong','Mahasiswa','SDM','Keuangan, Sarana & Prasarana','Pendidikan','Penelitian','PkM','Luaran','Kerja Sama','Penjaminan Mutu'];
+const FOL={'01':'Pendidikan dan Kurikulum','02':'Penelitian dan Publikasi','03':'Pengabdian kepada Masyarakat','04':'Mobilitas dan Pengembangan SDM','05':'Kemahasiswaan dan Prestasi','06':'Sarana dan Penjaminan Mutu'};
+const LAP=['Presensi','Foto kegiatan','Notulen/laporan kegiatan'];
+// f: [key,label,type?]
+const IA=[
+{k:'01',f:'01',n:'Praktisi Mengajar',en:'Practitioner Teaching',p:['S1','S2'],kr:['Pendidikan','SDM','Kerja Sama'],m:'Biro arsitek, konsultan perencana, pengembang, IAI',b:['SK/surat tugas','RPS yang mencantumkan praktisi','Materi ajar'],l:['Penilaian tugas mahasiswa'],t:'Praktisi Mengajar Mata Kuliah …',r:[['narsum','Praktisi (nama, jabatan, institusi/biro)'],['stra','No. STRA/lisensi IAI'],['jml','Jumlah pertemuan','number'],['minggu','Minggu ke- (sesuai RPS)']]},
+{k:'02',f:'01',n:'Dosen Tamu / Kuliah Tamu',en:'Guest Lecture',p:['S1','S2'],kr:['Pendidikan','Kerja Sama'],m:'PT dalam/luar negeri, instansi pemerintah',b:['Undangan','Materi presentasi'],l:['Rekaman','Sertifikat narasumber dan peserta'],t:'Kuliah Tamu "…"',r:[['topik','Topik'],['narsum','Narasumber (nama, jabatan, institusi asal)']]},
+{k:'03',f:'01',n:'Peninjau Kurikulum Eksternal',en:'External Curriculum Reviewer',p:['S1','S2'],kr:['Pendidikan','Tata Pamong'],m:'IAI, APTARI, pakar PT lain, pengguna lulusan',b:['Lembar telaah','Berita acara'],l:['Laporan telaah','Rekomendasi perbaikan','Berita acara tindak lanjut revisi kurikulum'],t:'Telaah Eksternal Kurikulum Program Studi … Arsitektur Tahun …',r:[['narsum','Peninjau (nama, jabatan, institusi/asosiasi)'],['dok','Dokumen yang ditelaah','text','profil lulusan, CPL, struktur MK, RPS, sistem asesmen'],['batas','Batas penyerahan laporan telaah','date'],['rapat','Rapat pembahasan hasil telaah (tanggal, tempat/moda)']]},
+{k:'04',f:'01',n:'Penguji Eksternal',en:'External Examiner',p:['S1','S2'],kr:['Pendidikan','Luaran'],m:'Dosen PT lain, arsitek praktisi berlisensi',b:['Surat tugas','Lembar nilai'],l:['Berita acara ujian','Laporan penguji eksternal'],t:'Penguji Eksternal Ujian … Semester …',r:[['narsum','Penguji eksternal (nama, jabatan, institusi)'],['ujian','Jenis ujian','sel','Tugas Akhir|Tesis|Studio Akhir'],['jml','Jumlah mahasiswa yang diuji','number'],['rubrik','Rubrik penilaian','text','mengikuti pedoman TA/tesis Prodi']]},
+{k:'05',f:'01',n:'FGD Pemangku Kepentingan',en:'Stakeholder FGD',p:['S1','S2'],kr:['VMTS','Pendidikan','Tata Pamong'],m:'Pengguna lulusan, alumni, pemda, IAI, industri',b:['Undangan','Notulen'],l:['Rumusan masukan','Rencana tindak lanjut'],t:'FGD Evaluasi Kurikulum dan Profil Lulusan Program Studi … Arsitektur',r:[['unsur','Unsur pemangku kepentingan'],['tanya','Pertanyaan pemandu','area'],['mod','Moderator/notulis']]},
+{k:'06',f:'01',n:'Studio Kolaboratif / Lokakarya Desain Bersama',en:'Joint Design Studio & Workshop',p:['S1','S2'],kr:['Pendidikan','Luaran','Mahasiswa'],m:'PT mitra, pemda, komunitas',b:['Brief perancangan','Laporan'],l:['Karya desain mahasiswa','Pameran','Katalog'],t:'Studio Kolaboratif "…"',r:[['tema','Tema'],['tapak','Tapak/lokasi'],['brief','Brief perancangan','area'],['tim','Jumlah tim/mahasiswa tiap pihak'],['review','Jadwal review bersama']]},
+{k:'07',f:'01',n:'Magang & Praktik Profesi (MBKM)',en:'Internship & Professional Practice',p:['S1'],kr:['Pendidikan','Mahasiswa','Kerja Sama'],m:'Biro arsitek, kontraktor, pengembang',b:['Surat penerimaan','Logbook'],l:['Laporan magang','Penilaian dari mitra','Konversi SKS/nilai'],t:'Program Magang Arsitektur di …',r:[['mhs','Mahasiswa (nama/NIM)','area'],['pblap','Pembimbing lapangan (nama, jabatan)'],['dosbing','Dosen pembimbing'],['sks','Ekuivalensi/konversi SKS (jumlah SKS & MK)']]},
+{k:'08',f:'01',n:'Kuliah Lapangan / Kunjungan Lapangan',en:'Field Study & Site Visit',p:['S1','S2'],kr:['Pendidikan'],m:'Kawasan cagar budaya, proyek konstruksi, instansi',b:['Surat izin'],l:['Laporan observasi mahasiswa'],t:'Kuliah Lapangan ke …',r:[['lokasi','Lokasi'],['pemandu','Pemandu dari mitra (nama, jabatan)']]},
+{k:'09',f:'02',n:'Penelitian Bersama',en:'Joint Research',p:['S1','S2'],kr:['Penelitian','Kerja Sama','Luaran'],m:'PT dalam/luar negeri, lembaga riset',b:['Proposal','Kontrak'],l:['Laporan penelitian','Dataset','Artikel ilmiah'],t:'Penelitian Bersama "…"',r:[['judul','Judul penelitian'],['timu','Ketua & anggota UNMER','area'],['timm','Ketua & anggota mitra','area'],['lokasi','Lokasi penelitian'],['hki','Pembagian data & hak kekayaan intelektual','area']]},
+{k:'10',f:'02',n:'Publikasi Bersama',en:'Joint Publication',p:['S1','S2'],kr:['Penelitian','Luaran'],m:'Peneliti PT mitra',b:['Bukti afiliasi penulis'],l:['Artikel terbit atau Letter of Acceptance'],t:'Publikasi Bersama "…" pada …',r:[['judul','Judul artikel'],['penulis','Urutan penulis & afiliasi','area'],['target','Target jurnal/prosiding (nama, indeksasi Scopus/SINTA)'],['jadwal','Jadwal draf & submisi'],['biaya','Pembagian biaya publikasi'],['statpub','Status naskah','sel','Draf|Disubmisi|Revisi|Diterima (LoA)|Terbit']]},
+{k:'11',f:'03',n:'Pengabdian kepada Masyarakat Bersama',en:'Joint Community Service',p:['S1','S2'],kr:['PkM','Kerja Sama','Luaran'],m:'PT mitra, Pokdarwis, pemda, komunitas',b:['Proposal','Berita acara'],l:['Laporan PkM','Rekomendasi desain','Berita acara serah terima'],t:'PkM … "…"',r:[['judul','Judul PkM'],['skala','Skala PkM','sel','Nasional|Internasional'],['narsum','Narasumber (nama, jabatan, institusi)'],['mitramas','Mitra masyarakat (Pokdarwis/komunitas/pemda)'],['lokasi','Lokasi']]},
+{k:'12',f:'04',n:'Pertukaran & Mobilitas Mahasiswa',en:'Student Exchange & Mobility',p:['S1','S2'],kr:['Mahasiswa','Pendidikan'],m:'PT dalam/luar negeri',b:['Surat penerimaan'],l:['Transkrip','Konversi nilai','Laporan mobilitas'],t:'Pertukaran Mahasiswa … dengan …',r:[['arah','Arah','sel','Outbound|Inbound'],['mhs','Mahasiswa (nama/NIM)','area'],['mk2','Mata kuliah yang diambil','area'],['skema','Skema transfer kredit']]},
+{k:'13',f:'04',n:'Profesor / Peneliti Tamu',en:'Visiting Professor & Scholar',p:['S2','S1'],opt:'S1',kr:['SDM','Penelitian','Pendidikan'],m:'PT luar negeri',b:['Surat undangan','Jadwal kunjungan'],l:['Laporan kunjungan','Materi kuliah','Rencana riset bersama'],t:'Profesor Tamu: …',r:[['narsum','Profesor/peneliti tamu (nama, institusi)'],['ajar','Kegiatan mengajar (MK, jumlah sesi)'],['riset','Kegiatan riset/seminar','area'],['fas','Fasilitas yang disediakan']]},
+{k:'14',f:'01',n:'Pembimbing Pendamping Eksternal',en:'External Co-Supervisor',p:['S2'],kr:['Pendidikan','SDM'],m:'Dosen PT lain, praktisi ahli',b:['SK pembimbing'],l:['Log bimbingan','Lembar persetujuan tesis'],t:'Pembimbing Pendamping Eksternal Tesis …',r:[['narsum','Pembimbing pendamping (nama, jabatan, institusi)'],['mhs','Mahasiswa & judul tesis','area'],['frek','Frekuensi bimbingan (kali/bulan)','number']]},
+{k:'15',f:'04',n:'Pengembangan Kompetensi Dosen & Tendik',en:'Staff Development & Certification',p:['S1','S2'],kr:['SDM'],m:'IAI, LSP, PT mitra',b:['Sertifikat'],l:['Laporan diseminasi hasil pelatihan'],t:'Pelatihan/Sertifikasi … bagi Dosen Program Studi Arsitektur',r:[['jenis','Jenis pelatihan/sertifikasi'],['pst','Peserta (nama dosen/tendik)','area'],['pelatih','Penyelenggara/pelatih']]},
+{k:'16',f:'05',n:'Sayembara, Juri & Pameran',en:'Design Competition, Jury & Exhibition',p:['S1','S2'],kr:['Mahasiswa','Luaran','SDM'],m:'IAI, pemda, industri material',b:['TOR','SK juri'],l:['Daftar pemenang','Pameran','Sertifikat'],t:'Sayembara Desain "…"',r:[['tema','Tema'],['peran','Peran mitra','sel','Penyelenggara|Juri|Sponsor'],['kat','Kategori & peserta','area'],['juri','Dewan juri','area'],['jadwal','Jadwal pendaftaran, penjurian, pameran']]},
+{k:'17',f:'06',n:'Pemanfaatan Sarana & Laboratorium Bersama',en:'Shared Facilities & Laboratory Use',p:['S1','S2'],kr:['Keuangan, Sarana & Prasarana'],m:'PT mitra, laboratorium industri',b:['Jadwal pemakaian'],l:['Berita acara pemakaian','Data uji/hasil kegiatan'],t:'Pemanfaatan Bersama Laboratorium/Fasilitas …',r:[['fasil','Fasilitas/peralatan'],['pengguna','Pengguna (dosen/mahasiswa)'],['jadwal','Jadwal pemakaian'],['biaya','Ketentuan biaya & pemeliharaan','area']]},
+{k:'18',f:'06',n:'Studi Banding / Benchmarking Akademik',en:'Academic Benchmarking',p:['S1','S2'],kr:['Tata Pamong','Penjaminan Mutu'],m:'Prodi Arsitektur terakreditasi Unggul/internasional',b:[],l:['Laporan benchmarking','Rencana tindak lanjut'],t:'Studi Banding Program Studi … Arsitektur ke …',r:[['aspek','Aspek yang dibandingkan','text','kurikulum, SPMI, pembelajaran studio, sarana'],['deleg','Delegasi UNMER','area']]}
+];
+const IAM=Object.fromEntries(IA.map(x=>[x.k,x]));
+const ST=[['rencana','Rencana'],['ia','IA ditandatangani'],['laksana','Pelaksanaan'],['lapor','Pelaporan'],['selesai','Selesai']];
+const STM=Object.fromEntries(ST);
+const ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SV=window.PT_IAMON||null;let REV=0,BY='',AT='';
+let S;try{S=JSON.parse($('#state').textContent)}catch(e){S={v:1,settings:{},items:[]}}
+S.settings=S.settings||{};S.items=S.items||[];
+let ART=null,mode='local';
+const LSK='monitoring-ia-lamdepilar-unmer';
+function lsGet(){try{return JSON.parse(localStorage.getItem(LSK)||'null')}catch(e){return null}}
+function lsSet(){try{localStorage.setItem(LSK,JSON.stringify(S));return true}catch(e){return false}}
+if(!SV&&!S.items.length&&!Object.keys(S.settings).length){const l=lsGet();if(l&&l.items){S=l}}
+function setMode(){if(SV){$('#mdot').classList.add('on');$('#mtext').textContent='Server pindotutuko.id'+(AT?' · terakhir disimpan '+new Date(AT).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+(BY?' oleh '+BY:''):'')+(canEdit()?'':' · hanya lihat');return}const on=mode==='art';$('#mdot').classList.toggle('on',true);$('#mtext').textContent=on?'Penyimpanan: bersama di artifact':(lsGet()!==null||lsSet()?'Penyimpanan: browser ini (unduh cadangan JSON rutin)':'Penyimpanan: sementara (tidak tersimpan)')}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+function canEdit(){return !SV||!!SV.edit}
+async function srvSave(fn,msg,tries){
+ const r=await fetch(SV.api+'save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-PT-Nonce':SV.nonce},body:JSON.stringify({rev:REV,data:S})});
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===409&&j.current&&tries<2){S=norm(j.current.data);REV=j.current.rev;fn(S);return srvSave(fn,msg,tries+1)}
+ if(!r.ok){toast('Gagal menyimpan: '+(j.error||r.status));await srvLoad();return}
+ REV=j.rev;BY=j.by;AT=j.at;toast(msg||'Tersimpan di server');
+}
+async function srvLoad(){try{const r=await fetch(SV.api+'data',{credentials:'same-origin'});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);S=norm(j.data);REV=j.rev||0;BY=j.by||'';AT=j.at||''}catch(e){toast('Gagal memuat data server: '+e.message)}renderSet();renderAll()}
+function norm(d){d=d&&typeof d==='object'?d:{};return{v:1,settings:d.settings&&!Array.isArray(d.settings)?d.settings:{},items:Array.isArray(d.items)?d.items:[]}}
+async function commit(fn,msg){
+ fn(S);
+ if(SV){await srvSave(fn,msg,0);renderAll();return}
+ lsSet();
+ if(mode==='art'){
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const html=SRC.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  try{await ART.publish(html);toast(msg||'Tersimpan')}catch(e){const c=e&&(e.code||e.message)||'';toast(/not_writer|not_granted/.test(c)?'Anda hanya dapat melihat; perubahan tidak tersimpan':(/conflict/.test(c)?'Ada perubahan lain lebih dulu; halaman dimuat ulang':'Gagal menyimpan: '+c))}
+ }else{toast(msg||'Tersimpan di browser ini')}
+ renderAll();
+}
+const today=()=>new Date().toISOString().slice(0,10);
+function ta(d){if(!d)return'';const [y,m]=d.split('-').map(Number);return m>=8?y+'/'+(y+1):(y-1)+'/'+y}
+function sem(d){if(!d)return'';const m=+d.split('-')[1];return(m>=8||m===1)?'Gasal':'Genap'}
+function addDays(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+(+n||0));return t.toISOString().slice(0,10)}
+function fmt(d){if(!d)return'';const [y,m,dd]=d.split('-');return +dd+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+m-1]+' '+y}
+function buktiList(x){const i=IAM[x.ia];return i?[...new Set(['Dokumen IA ditandatangani para pihak',...i.b,...LAP,...i.l])]:[]}
+function prog(x){const L=buktiList(x);if(!L.length)return 0;const b=x.bukti||{};return L.filter(k=>b[k]).length/L.length}
+function due(x){const end=x.selesai||x.mulai;if(!end)return'';return addDays(end,x.batas||S.settings.batas||14)}
+function late(x){const d=due(x);return x.status!=='selesai'&&d&&today()>d&&!(x.bukti||{})['Notulen/laporan kegiatan']}
+function nomor(x){const kode=(x.prodi==='S2'?S.settings.k2:S.settings.k1)||'[kode prodi]';const d=x.mulai||today();return 'IA-'+x.ia+'/'+kode+'/UNMER/'+ROM[+d.split('-')[1]-1]+'/'+d.split('-')[0]}
+function tsList(){return[...new Set(S.items.map(x=>ta(x.mulai)).filter(Boolean))].sort().reverse()}
+function fillTS(sel,all){const v=sel.value,L=tsList();sel.innerHTML=(all?'<option value="">Semua tahun</option>':'<option value="">Semua tahun</option>')+L.map(t=>'<option'+(t===v?' selected':'')+'>'+esc(t)+'</option>').join('');if(!sel.dataset.init&&L.length){sel.value=L.includes(ta(today()))?ta(today()):L[0];sel.dataset.init=1}}
+function pill(s){return'<span class="pill s-'+s+'">'+esc(STM[s]||s)+'</span>'}
+function filt(ts,pd){return S.items.filter(x=>(!ts||ta(x.mulai)===ts)&&(!pd||x.prodi===pd))}
+
+function renderDash(){
+ fillTS($('#fTS'));const ts=$('#fTS').value,pd=$('#fPD').value,L=filt(ts,pd);
+ const done=L.filter(x=>x.status==='selesai').length,lt=L.filter(late).length;
+ const avg=L.length?Math.round(L.reduce((a,x)=>a+prog(x),0)/L.length*100):0;
+ const app=IA.flatMap(i=>i.p.filter(p=>!pd||p===pd).map(p=>[i.k,p]));
+ const cov=app.filter(([k,p])=>L.some(x=>x.ia===k&&x.prodi===p)).length;
+ $('#kpis').innerHTML=`<div class="kpi key"><b>${cov}/${app.length}</b><span>pasangan jenis IA × prodi sudah memiliki kegiatan${ts?' pada '+esc(ts):''}</span></div><div class="kpi"><b>${L.length}</b><span>kegiatan, ${done} selesai</span></div><div class="kpi"><b>${avg}%</b><span>rerata kelengkapan bukti</span></div><div class="kpi"><b style="color:${lt?'var(--bad)':'inherit'}">${lt}</b><span>laporan terlambat</span></div>`;
+ const cls=n=>n===0?'c0':n===1?'c1':n<4?'c2':'c3';
+ let h='<thead><tr><th>Jenis IA</th><th class="n">S1</th><th class="n">S2</th></tr></thead><tbody>',fol='';
+ for(const i of [...IA].sort((a,b)=>a.f.localeCompare(b.f)||a.k.localeCompare(b.k))){
+  if(i.f!==fol){fol=i.f;h+=`<tr class="grp"><td colspan="3">${esc(fol)} ${esc(FOL[fol])}</td></tr>`}
+  h+=`<tr><td><b>IA-${i.k}</b> ${esc(i.n)}</td>`+['S1','S2'].map(p=>{if(!i.p.includes(p))return'<td class="c na">–</td>';if(pd&&p!==pd)return'<td class="c na">·</td>';const n=L.filter(x=>x.ia===i.k&&x.prodi===p).length;return`<td class="c ${cls(n)}" title="${n} kegiatan${i.opt===p?' (opsional)':''}">${n}${i.opt===p?'<span class="hint">*</span>':''}</td>`}).join('')+'</tr>'}
+ $('#mx').innerHTML=h+'</tbody>';
+ const todo=[];
+ for(const x of L){if(late(x))todo.push([0,x,'Laporan terlambat sejak '+fmt(due(x))]);else if(x.status!=='selesai'&&due(x)&&due(x)>=today()&&x.selesai&&x.selesai<=today())todo.push([1,x,'Laporan jatuh tempo '+fmt(due(x))]);else if(x.status==='rencana'&&x.mulai&&x.mulai<=addDays(today(),14))todo.push([2,x,'IA belum ditandatangani, mulai '+fmt(x.mulai)]);else if(x.status==='selesai'&&prog(x)<1)todo.push([3,x,'Selesai, bukti baru '+Math.round(prog(x)*100)+'%'])}
+ todo.sort((a,b)=>a[0]-b[0]);
+ $('#todo').innerHTML=todo.length?'<table class="list"><tbody>'+todo.slice(0,8).map(([p,x,t])=>`<tr data-id="${esc(x.id)}"><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="${p===0?'late':'hint'}">${esc(t)}</span></td></tr>`).join('')+'</tbody></table>'+(todo.length>8?`<p class="hint">+${todo.length-8} lainnya</p>`:''):'<div class="empty">'+(L.length?'Tidak ada yang mendesak.':'Belum ada kegiatan. Klik "+ Kegiatan baru" atau pilih dari Katalog IA.')+'</div>';
+ $('#stg').innerHTML=ST.map(([k,v])=>{const n=L.filter(x=>x.status===k).length,pc=L.length?n/L.length*100:0;return`<div style="display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:6px 0;font-size:14px"><span>${esc(v)}</span><div class="bar"><i style="width:${pc}%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">${n}</span></div>`}).join('');
+}
+function renderList(){
+ fillTS($('#kTS'));
+ if(!$('#kIA').options.length){$('#kIA').innerHTML='<option value="">Semua</option>'+IA.map(i=>`<option value="${i.k}">IA-${i.k} ${esc(i.n)}</option>`).join('');$('#kST').innerHTML='<option value="">Semua</option><option value="late">Laporan terlambat</option>'+ST.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}
+ const q=$('#q').value.toLowerCase().trim(),ts=$('#kTS').value,pd=$('#kPD').value,ia=$('#kIA').value,st=$('#kST').value;
+ const L=filt(ts,pd).filter(x=>(!ia||x.ia===ia)&&(!st||(st==='late'?late(x):x.status===st))&&(!q||[x.nama,x.mitra,x.unitm,x.nomor,x.pic,x.negara].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.mulai||'').localeCompare(a.mulai||''));
+ $('#klist').innerHTML=L.length?`<p class="hint">${L.length} kegiatan</p><div class="scroll"><table class="stack list"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>IA</th><th>Prodi</th><th>Mitra</th><th>Tahap</th><th>Bukti</th></tr></thead><tbody>`+L.map(x=>{const p=Math.round(prog(x)*100);return`<tr data-id="${esc(x.id)}"><td style="white-space:nowrap">${esc(fmt(x.mulai))}</td><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="hint">${esc(x.nomor||nomor(x))}</span>${late(x)?'<br><span class="late">Laporan terlambat</span>':''}</td><td>IA-${esc(x.ia)}</td><td>${esc(x.prodi)}</td><td>${esc(x.mitra)}${x.lingkup?'<br><span class="hint">'+esc(x.lingkup)+'</span>':''}</td><td>${pill(x.status)}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${p}%"></i></div><span class="hint" style="white-space:nowrap">${p}%</span></div></td></tr>`}).join('')+'</tbody></table></div>':'<div class="empty">Tidak ada kegiatan yang cocok dengan filter.</div>';
+}
+function renderRekap(){
+ fillTS($('#rTS'));const L=filt($('#rTS').value,'');
+ const row=(name,arr)=>{const s1=arr.filter(x=>x.prodi==='S1'),s2=arr.filter(x=>x.prodi==='S2'),ok=arr.filter(x=>x.status==='selesai'&&prog(x)===1).length;return`<tr><td><b>${esc(name)}</b></td><td class="n">${s1.length}</td><td class="n">${s2.length}</td><td class="n">${ok}</td><td>${[...new Set(arr.map(x=>'IA-'+x.ia))].sort().map(t=>'<span class="tag">'+esc(t)+'</span>').join('')||'<span class="hint">belum ada</span>'}</td></tr>`};
+ $('#rk').innerHTML='<thead><tr><th>Kriteria</th><th class="n">S1</th><th class="n">S2</th><th class="n">Selesai &amp; bukti lengkap</th><th>Jenis IA tercatat</th></tr></thead><tbody>'+KR.map(k=>row(k,L.filter(x=>(IAM[x.ia]?.kr||[]).includes(k)))).join('')+'</tbody>';
+ const LG=['Lokal/wilayah','Nasional','Internasional',''];
+ $('#rl').innerHTML='<thead><tr><th>Lingkup</th><th class="n">S1</th><th class="n">S2</th><th class="n">Selesai &amp; bukti lengkap</th><th>Jenis IA tercatat</th></tr></thead><tbody>'+LG.map(g=>row(g||'Belum diisi',L.filter(x=>(x.lingkup||'')===g))).join('')+'</tbody>';
+}
+function renderCat(){
+ $('#cat').innerHTML=IA.map(i=>`<article><h3>IA-${i.k} ${esc(i.n)}</h3><div class="hint">${esc(i.en)} · ${esc(i.p.map(p=>p===i.opt?p+' (opsional)':p).join(', '))}</div><p style="margin:8px 0 4px;font-size:14px"><b>Kriteria:</b> ${i.kr.map(k=>'<span class="tag">'+esc(k)+'</span>').join('')}</p><p style="margin:4px 0;font-size:14px"><b>Mitra tipikal:</b> ${esc(i.m)}</p><p style="margin:4px 0 10px;font-size:14px"><b>Luaran:</b> ${esc(i.l.join(', '))}</p>${canEdit()?`<button data-new="${i.k}">Catat kegiatan IA-${i.k}</button>`:''}</article>`).join('');
+}
+function renderSet(){const s=S.settings;$('#sK1').value=s.k1||'';$('#sK2').value=s.k2||'';$('#sKp1').value=s.kp1||'';$('#sKp2').value=s.kp2||'';$('#sBL').value=s.batas||14}
+function renderAll(){renderDash();renderList();renderRekap();setMode()}
+
+// ---------- form ----------
+const dlg=$('#dlg');let cur=null;
+function fld(id,label,val,type,opts,hint){
+ const v=esc(val??'');let inp;
+ if(type==='sel')inp=`<select id="${id}" name="${id}"><option value=""></option>${opts.split('|').map(o=>`<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ else if(type==='area')inp=`<textarea id="${id}" name="${id}">${v}</textarea>`;
+ else inp=`<input id="${id}" name="${id}" type="${type||'text'}" value="${v}"${type==='number'?' min="0"':''}${hint?` placeholder="${esc(hint)}"`:''}>`;
+ return`<div${type==='area'?' class="w"':''}><label for="${id}">${esc(label)}</label>${inp}</div>`;
+}
+function openForm(x,iaK){
+ cur=x?JSON.parse(JSON.stringify(x)):{id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ia:iaK||'01',prodi:'S1',status:'rencana',bukti:{},rinci:{},batas:S.settings.batas||14};
+ if(!x&&iaK){const i=IAM[iaK];cur.prodi=i.p[0];cur.nama=i.t}
+ drawForm();dlg.showModal();
+}
+function drawForm(){
+ const x=cur,i=IAM[x.ia];
+ $('#dT').textContent=S.items.some(y=>y.id===x.id)?'Ubah kegiatan':'Kegiatan baru';
+ $('#dB').innerHTML=`<div class="fg">
+ <div><label for="f_ia">Jenis IA</label><select id="f_ia">${IA.map(j=>`<option value="${j.k}"${j.k===x.ia?' selected':''}>IA-${j.k} ${esc(j.n)}</option>`).join('')}</select></div>
+ <div><label for="f_prodi">Prodi <span class="hint">(satu IA per prodi)</span></label><select id="f_prodi">${['S1','S2'].map(p=>`<option${p===x.prodi?' selected':''}${i.p.includes(p)?'':' disabled'}>${p}</option>`).join('')}</select></div>
+ <div class="w"><label for="f_nama">Nama kegiatan</label><input id="f_nama" value="${esc(x.nama||'')}" placeholder="${esc(i.t)}"></div>
+ <div><label for="f_nomor">Nomor IA <span class="hint">(kosong = otomatis)</span></label><input id="f_nomor" value="${esc(x.nomor||'')}" placeholder="${esc(nomor(x))}"></div>
+ ${fld('f_nomorm','Nomor mitra',x.nomorm)}
+ ${fld('f_rujuk','Rujukan perjanjian (MoU/MoA/PKS, nomor & tanggal)',x.rujuk)}
+ ${fld('f_mitra','Institusi mitra',x.mitra,'text','',i.m.split(',')[0])}
+ ${fld('f_unitm','Unit mitra',x.unitm)}
+ ${fld('f_negara','Kota, negara mitra',x.negara)}
+ ${fld('f_lingkup','Lingkup mitra','' + (x.lingkup||''),'sel','Lokal/wilayah|Nasional|Internasional')}
+ ${fld('f_pic','PIC / penanggung jawab prodi',x.pic)}
+ ${fld('f_mulai','Tanggal mulai',x.mulai,'date')}
+ ${fld('f_selesai','Tanggal selesai',x.selesai,'date')}
+ ${fld('f_moda','Moda','' + (x.moda||''),'sel','Luring|Daring|Hibrida')}
+ ${fld('f_tempat','Tempat',x.tempat)}
+ ${fld('f_mk','Mata kuliah terkait (kode – nama)',x.mk)}
+ ${fld('f_cpl','CPL/CPMK yang didukung',x.cpl)}
+ ${fld('f_pdosen','Peserta: dosen',x.pdosen,'number')}
+ ${fld('f_pmhs','Peserta: mahasiswa',x.pmhs,'number')}
+ ${fld('f_pmitra','Peserta: dari mitra',x.pmitra,'number')}
+ ${fld('f_biaya','Pembiayaan',x.biaya,'text','','Ditanggung masing-masing pihak')}
+ ${fld('f_batas','Batas laporan (hari setelah selesai)',x.batas,'number')}
+ </div>
+ <fieldset><legend>Rincian khusus IA-${esc(x.ia)}</legend><div class="fg">${i.r.map(([k,l,t,o])=>fld('r_'+k,l,(x.rinci||{})[k]??(t==='text'&&o?o:''),t==='text'?'text':t,o)).join('')}</div></fieldset>
+ <fieldset><legend>Tahap</legend><div class="steps">${ST.map(([k,v])=>`<label><input type="radio" name="f_status" value="${k}"${k===x.status?' checked':''}><span>${esc(v)}</span></label>`).join('')}</div></fieldset>
+ <fieldset><legend>Bukti &amp; luaran</legend>${buktiList(x).map((b,n)=>`<label class="chk"><input type="checkbox" data-b="${esc(b)}"${(x.bukti||{})[b]?' checked':''}>${esc(b)}</label>`).join('')}
+ <div class="fg" style="margin-top:8px">${fld('f_link','Tautan folder bukti (https://…)',x.link,'url')}</div></fieldset>
+ <fieldset><legend>Catatan &amp; tindak lanjut</legend><textarea id="f_cat">${esc(x.cat||'')}</textarea></fieldset>`;
+ const ex=S.items.some(y=>y.id===x.id);
+ $('#dF').innerHTML=(ex?'<button type="button" class="dan" id="fDel">Hapus</button><span style="flex:1"></span>':'')+'<button type="button" id="fCan">Batal</button><button type="button" class="pri" id="fSave">Simpan</button>';
+ $('#f_ia').onchange=()=>{grab();const k=$('#f_ia').value,j=IAM[k];if(!cur.nama||cur.nama===IAM[cur.ia].t)cur.nama=j.t;cur.ia=k;if(!j.p.includes(cur.prodi))cur.prodi=j.p[0];drawForm()};
+ $('#f_prodi').onchange=()=>{grab();drawForm()};$('#f_mulai').onchange=()=>{grab();$('#f_nomor').placeholder=nomor(cur)};
+ $('#fCan').onclick=()=>dlg.close();
+ $('#fSave').onclick=()=>{grab();if(!cur.nama){$('#f_nama').focus();toast('Nama kegiatan wajib diisi');return}const it=JSON.parse(JSON.stringify(cur));dlg.close();commit(T=>{const k=T.items.findIndex(y=>y.id===it.id);if(k>=0)T.items[k]=it;else T.items.push(it)},'Kegiatan tersimpan')};
+ if(ex)$('#fDel').onclick=()=>confirmBox('Hapus kegiatan "'+cur.nama+'"? Tindakan ini tidak dapat dibatalkan.',()=>{const id=cur.id;dlg.close();commit(T=>{T.items=T.items.filter(y=>y.id!==id)},'Kegiatan dihapus')});
+}
+function grab(){
+ const v=id=>{const e=$('#'+id);return e?e.value.trim():''};
+ Object.assign(cur,{ia:v('f_ia')||cur.ia,prodi:v('f_prodi')||cur.prodi,nama:v('f_nama'),nomor:v('f_nomor'),nomorm:v('f_nomorm'),rujuk:v('f_rujuk'),mitra:v('f_mitra'),unitm:v('f_unitm'),negara:v('f_negara'),lingkup:v('f_lingkup'),pic:v('f_pic'),mulai:v('f_mulai'),selesai:v('f_selesai'),moda:v('f_moda'),tempat:v('f_tempat'),mk:v('f_mk'),cpl:v('f_cpl'),pdosen:v('f_pdosen'),pmhs:v('f_pmhs'),pmitra:v('f_pmitra'),biaya:v('f_biaya'),batas:+v('f_batas')||S.settings.batas||14,link:v('f_link'),cat:$('#f_cat')?$('#f_cat').value:cur.cat});
+ const r={};for(const [k] of IAM[cur.ia].r){const e=$('#r_'+k);if(e)r[k]=e.value.trim()}cur.rinci=r;
+ const s=$('input[name=f_status]:checked');if(s)cur.status=s.value;
+ const b={};$$('#dB [data-b]').forEach(e=>{if(e.checked)b[e.dataset.b]=true});cur.bukti=b;
+}
+function iaText(x){
+ const i=IAM[x.ia],r=x.rinci||{},pd=x.prodi==='S2'?'Magister':'Sarjana';
+ const rows=[['Nomor',x.nomor||nomor(x)],['Nomor Mitra',x.nomorm],['Rujukan Perjanjian',x.rujuk],['Nama Kegiatan',x.nama],['Jenis Kegiatan','IA-'+x.ia+' '+i.n],['Institusi Penyelenggara','Universitas Merdeka Malang – '+(x.mitra||'')],['Unit Penanggung Jawab','Program Studi '+pd+' Arsitektur Universitas Merdeka Malang & '+(x.unitm||'')],
+ ['Rincian Kegiatan',[...i.r.map(([k,l])=>r[k]?l+': '+r[k]:''),x.mulai?'Hari/tanggal: '+fmt(x.mulai)+(x.selesai&&x.selesai!==x.mulai?' s.d. '+fmt(x.selesai):''):'',(x.tempat||x.moda)?'Tempat/moda: '+[x.tempat,x.moda].filter(Boolean).join(', '):''].filter(Boolean).join('\n')],
+ ['Peserta',[x.pdosen?x.pdosen+' dosen':'',x.pmhs?x.pmhs+' mahasiswa':'',x.pmitra?x.pmitra+' peserta mitra':''].filter(Boolean).join(', ')],['Keterkaitan dengan Kurikulum',[x.mk?'Mata kuliah: '+x.mk:'',x.cpl?'CPL/CPMK yang didukung: '+x.cpl:''].filter(Boolean).join('; ')],['Luaran',i.l.join(', ')],['Pembiayaan',x.biaya],['Jangka Waktu',x.mulai?fmt(x.mulai)+' s.d. '+fmt(x.selesai||x.mulai):''],['Dokumentasi & Pelaporan','Presensi, foto, notulen/laporan diserahkan paling lambat '+(x.batas||14)+' hari setelah kegiatan']];
+ return rows.map(([a,b])=>a+'\t'+String(b||'').replace(/\n/g,' / ')).join('\n');
+}
+function openDetail(x){
+ const i=IAM[x.ia],r=x.rinci||{},p=Math.round(prog(x)*100);cur=x;
+ $('#dT').textContent=x.nama||'(tanpa nama)';
+ const kv=(a,b)=>b?`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`:'';
+ $('#dB').innerHTML=`<p style="margin:0 0 12px">${pill(x.status)} <span class="hint">· ${esc(x.prodi)} · IA-${esc(x.ia)} ${esc(i.n)} · TA ${esc(ta(x.mulai))} ${esc(sem(x.mulai))}</span>${late(x)?' <span class="late">· Laporan terlambat sejak '+esc(fmt(due(x)))+'</span>':''}</p>
+ <dl class="kv">${kv('Nomor IA',x.nomor||nomor(x))}${kv('Nomor mitra',x.nomorm)}${kv('Rujukan',x.rujuk)}${kv('Mitra',[x.mitra,x.unitm,x.negara].filter(Boolean).join(' · '))}${kv('Lingkup',x.lingkup)}${kv('PIC',x.pic)}${kv('Waktu',x.mulai?fmt(x.mulai)+(x.selesai&&x.selesai!==x.mulai?' s.d. '+fmt(x.selesai):''):'')}${kv('Tempat/moda',[x.tempat,x.moda].filter(Boolean).join(', '))}${kv('Mata kuliah',x.mk)}${kv('CPL/CPMK',x.cpl)}${kv('Peserta',[x.pdosen&&x.pdosen+' dosen',x.pmhs&&x.pmhs+' mahasiswa',x.pmitra&&x.pmitra+' mitra'].filter(Boolean).join(', '))}${kv('Pembiayaan',x.biaya)}${i.r.map(([k,l])=>kv(l,r[k])).join('')}${kv('Batas laporan',due(x)?fmt(due(x)):'')}${kv('Kriteria didukung',i.kr.join(', '))}${kv('Catatan',x.cat)}</dl>
+ <h3>Bukti &amp; luaran · ${p}%</h3><div class="bar" style="margin-bottom:8px"><i style="width:${p}%"></i></div>
+ ${buktiList(x).map(b=>`<div class="chk">${(x.bukti||{})[b]?'☑':'☐'} ${esc(b)}</div>`).join('')}
+ ${x.link&&/^https:\/\//.test(x.link)?`<p><a href="${esc(x.link)}" target="_blank" rel="noopener">Buka folder bukti</a> <span class="hint">${esc(x.link)}</span></p>`:(x.link?`<p class="hint">Tautan: ${esc(x.link)}</p>`:'')}`;
+ $('#dF').innerHTML='<button type="button" id="fCopy">Salin isian IA</button><button type="button" id="fDup">Duplikat</button><span style="flex:1"></span><button type="button" id="fCan">Tutup</button><button type="button" class="pri" id="fEdit">Ubah</button>';
+ $('#fCan').onclick=()=>dlg.close();$('#fEdit').onclick=()=>openForm(x);if(!canEdit()){$('#fEdit').remove();$('#fDup').remove()}
+ $('#fDup').onclick=()=>{const c=JSON.parse(JSON.stringify(x));c.id='k'+Date.now().toString(36);c.nomor='';c.status='rencana';c.bukti={};c.prodi=x.prodi==='S1'&&i.p.includes('S2')?'S2':x.prodi;cur=c;drawForm()};
+ $('#fCopy').onclick=()=>copy(iaText(x),'Isian IA disalin; tempel ke tabel templat Word');
+ if(!dlg.open)dlg.showModal();
+}
+function confirmBox(msg,yes){$('#dT').textContent='Konfirmasi';$('#dB').innerHTML='<p>'+esc(msg)+'</p>';$('#dF').innerHTML='<button type="button" id="cN">Batal</button><button type="button" class="pri dan" id="cY" style="background:var(--bad);border-color:var(--bad);color:#fff">Ya, hapus</button>';$('#cN').onclick=()=>dlg.close();$('#cY').onclick=yes;if(!dlg.open)dlg.showModal()}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Disalin')}catch(e){toast('Browser menolak menyalin')}}
+
+// ---------- export ----------
+function csv(){
+ const H=['Nomor IA','Jenis IA','Nama jenis','Prodi','Nama kegiatan','Tahun akademik','Semester','Mulai','Selesai','Mitra','Unit mitra','Kota/negara','Lingkup','Rujukan perjanjian','PIC','Mata kuliah','CPL/CPMK','Peserta dosen','Peserta mahasiswa','Peserta mitra','Tahap','Kelengkapan bukti (%)','Bukti belum ada','Laporan terlambat','Kriteria didukung','Rincian','Tautan bukti','Catatan'];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=S.items.map(x=>{const i=IAM[x.ia];return[x.nomor||nomor(x),'IA-'+x.ia,i.n,x.prodi,x.nama,ta(x.mulai),sem(x.mulai),x.mulai,x.selesai,x.mitra,x.unitm,x.negara,x.lingkup,x.rujuk,x.pic,x.mk,x.cpl,x.pdosen,x.pmhs,x.pmitra,STM[x.status],Math.round(prog(x)*100),buktiList(x).filter(b=>!(x.bukti||{})[b]).join('; '),late(x)?'Ya':'',i.kr.join('; '),i.r.map(([k,l])=>(x.rinci||{})[k]?l+': '+x.rinci[k]:'').filter(Boolean).join(' | '),x.link,x.cat]});
+ return'﻿'+[H,...rows].map(r=>r.map(q).join(';')).join('\r\n');
+}
+async function download(name,data,type){
+ const d=await (window.claude?claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
+ if(d){try{await d.save({filename:name,data});toast('Berkas disiapkan');return}catch(e){toast('Unduhan dibatalkan');return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+const stamp=()=>today().replace(/-/g,'');
+
+// ---------- events ----------
+$('#tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));if(location.hash.slice(1)!==b.dataset.t)history.replaceState(null,'','#'+b.dataset.t)};
+const go=()=>{const t=location.hash.slice(1);const b=$(`#tabs button[data-t="${t}"]`);if(b)b.click()};window.addEventListener('hashchange',go);
+$('#bAdd').onclick=()=>openForm();
+$('#dX').onclick=()=>dlg.close();
+document.addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r&&!dlg.contains(r)){const x=S.items.find(y=>y.id===r.dataset.id);if(x)openDetail(x)}const n=e.target.closest('[data-new]');if(n)openForm(null,n.dataset.new)});
+['#fTS','#fPD'].forEach(s=>$(s).onchange=renderDash);
+['#kTS','#kPD','#kIA','#kST'].forEach(s=>$(s).onchange=renderList);$('#q').oninput=renderList;
+$('#rTS').onchange=renderRekap;
+$('#bSet').onclick=()=>{const v={k1:$('#sK1').value.trim(),k2:$('#sK2').value.trim(),kp1:$('#sKp1').value.trim(),kp2:$('#sKp2').value.trim(),batas:+$('#sBL').value||14};commit(T=>{T.settings=v},'Pengaturan tersimpan')};
+$('#bCSV').onclick=()=>download('monitoring-IA-arsitektur-'+stamp()+'.csv',csv(),'text/csv;charset=utf-8');
+$('#bCSVc').onclick=()=>copy(csv().slice(1),'CSV disalin');
+$('#bJSON').onclick=()=>download('cadangan-monitoring-IA-'+stamp()+'.json',JSON.stringify({...S,meta:{app:'Monitoring IA LAM DEPILAR Arsitektur UNMER',dibuat_oleh:'Pindo Tutuko',diekspor:new Date().toISOString()}},null,1),'application/json');
+$('#fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;const n=norm(d);commit(T=>{T.settings=n.settings;T.items=n.items},'Data dipulihkan: '+n.items.length+' kegiatan').then(renderSet)}catch(_){toast('Berkas JSON tidak valid')}e.target.value=''};
+$('#bWipe').onclick=()=>confirmBox('Kosongkan semua '+S.items.length+' kegiatan? Unduh cadangan JSON dulu bila perlu. Tindakan ini tidak dapat dibatalkan.',()=>{dlg.close();commit(T=>{T.items=[]},'Data dikosongkan')});
+
+if(SV){const n=$('#srvnav');n.style.display='flex';n.innerHTML=`<a class="btn" href="${esc(SV.home)}">↩ Aplikasi Khusus</a><a class="btn" href="${esc(SV.site)}">Beranda pindotutuko.id</a><span class="hint">${esc(SV.user)}</span><a class="btn" href="${esc(SV.logout)}">Keluar</a>`;if(!canEdit()){['#bAdd','#bSet','#bWipe','label[for=fImp]'].forEach(q=>{const e=$(q);if(e)e.style.display='none'})}}
+renderCat();renderSet();renderAll();go();
+if(SV){srvLoad()}
+else if(window.claude&&claude.use){claude.use('artifact').then(a=>{if(a){ART=a;mode='art';setMode()}}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
