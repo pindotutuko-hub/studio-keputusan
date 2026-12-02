@@ -308,21 +308,26 @@ function pt_iamon_aipt() {
 		$unit = isset( $r['unit'] ) ? (string) $r['unit'] : '';
 		$txt  = implode( ' ', array( isset( $r['mitra'] ) ? (string) $r['mitra'] : '', isset( $r['bidang'] ) ? (string) $r['bidang'] : '', isset( $r['ocr']['berkas'] ) ? (string) $r['ocr']['berkas'] : '' ) );
 		$est  = false;
+		$lvl  = 'prodi';
 		if ( '' !== trim( $unit ) ) {
 			if ( ! preg_match( '/arsitektur/i', $unit ) ) {
 				continue;
 			}
 			$prodi = preg_match( '/\bS-?2\b|magister|pasca/i', $unit ) ? 'S2' : ( preg_match( '/\bS-?1\b|sarjana/i', $unit ) ? 'S1' : 'S1/S2' );
-		} elseif ( preg_match( '/arsitektur|perumahan|permukiman|tata ruang|perencanaan kota/i', $txt ) ) {
+		} elseif ( preg_match( '/arsitektur|architect|perumahan|permukiman|tata ruang|perencanaan kota|urban|heritage|cagar budaya/i', $txt ) ) {
 			$prodi = 'S1/S2';
 			$est   = true;
+		} elseif ( preg_match( '/\b(FT|PUPR|PLN|IAI|PDAM|BBWS)\b|teknik|arsitek|sipil|insinyur|konstruksi|kontraktor|pekerjaan umum|engineering|properti|semen|baja/i', $txt ) ) {
+			$prodi = 'S1/S2';
+			$est   = true;
+			$lvl   = 'bidang';
 		} else {
 			continue;
 		}
 		$g      = function ( $k ) use ( $r ) {
 			return isset( $r[ $k ] ) && is_scalar( $r[ $k ] ) ? (string) $r[ $k ] : '';
 		};
-		$rows[] = array( 'id' => $g( 'id' ), 'mitra' => $g( 'mitra' ), 'dok' => $g( 'dok' ), 'no' => $g( 'no' ), 'tgl' => $g( 'tgl' ), 'akhir' => $g( 'akhir' ), 'jenis' => $g( 'jenis' ), 'negara' => $g( 'negara' ), 'cc' => $g( 'cc' ), 'kota' => $g( 'kota' ), 'bidang' => $g( 'bidang' ), 'unit' => $unit, 'prodi' => $prodi, 'est' => $est );
+		$rows[] = array( 'id' => $g( 'id' ), 'mitra' => $g( 'mitra' ), 'dok' => $g( 'dok' ), 'no' => $g( 'no' ), 'tgl' => $g( 'tgl' ), 'akhir' => $g( 'akhir' ), 'jenis' => $g( 'jenis' ), 'negara' => $g( 'negara' ), 'cc' => $g( 'cc' ), 'kota' => $g( 'kota' ), 'bidang' => $g( 'bidang' ), 'unit' => $unit, 'prodi' => $prodi, 'est' => $est, 'lvl' => $lvl );
 	}
 	$akr    = $dec( isset( $store['-akr'] ) ? $store['-akr'] : '' );
 	$borang = array();
