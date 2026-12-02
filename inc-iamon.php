@@ -196,6 +196,20 @@ function pt_iamon_api( $ep ) {
 	if ( 'aipt' === $ep && 'GET' === $_SERVER['REQUEST_METHOD'] ) {
 		pt_iamon_json( pt_iamon_aipt() );
 	}
+	/* Administrator: isi kolom unit pelaksana dokumen kerja sama di Simulasi IAPT 4.1 */
+	if ( 'aipt-unit' === $ep && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			pt_iamon_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		$nonce = isset( $_SERVER['HTTP_X_PT_NONCE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_PT_NONCE'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'pt_iamon' ) ) {
+			pt_iamon_json( array( 'error' => 'Sesi kedaluwarsa.' ), 403 );
+		}
+		$in   = json_decode( (string) file_get_contents( 'php://input' ), true );
+		$ids  = isset( $in['ids'] ) && is_array( $in['ids'] ) ? array_map( 'strval', $in['ids'] ) : array();
+		$unit = isset( $in['unit'] ) ? sanitize_text_field( (string) $in['unit'] ) : '';
+		pt_iamon_json( pt_iamon_aipt_setunit( $ids, $unit ) );
+	}
 	/* Pemasangan berkas aplikasi oleh administrator (index.html dan templat .docx, daftar putih). */
 	if ( 'pasang' === $ep && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -313,7 +327,9 @@ function pt_iamon_aipt() {
 			if ( ! preg_match( '/arsitektur/i', $unit ) ) {
 				continue;
 			}
-			$prodi = preg_match( '/\bS-?2\b|magister|pasca/i', $unit ) ? 'S2' : ( preg_match( '/\bS-?1\b|sarjana/i', $unit ) ? 'S1' : 'S1/S2' );
+			$has2  = (bool) preg_match( '/\bS-?2\b|magister|pasca/i', $unit );
+			$has1  = (bool) preg_match( '/\bS-?1\b|sarjana/i', $unit );
+			$prodi = ( $has1 && $has2 ) ? 'S1/S2' : ( $has2 ? 'S2' : ( $has1 ? 'S1' : 'S1/S2' ) );
 		} elseif ( preg_match( '/arsitektur|architect|perumahan|permukiman|tata ruang|perencanaan kota|urban|heritage|cagar budaya/i', $txt ) ) {
 			$prodi = 'S1/S2';
 			$est   = true;
@@ -346,5 +362,48 @@ function pt_iamon_aipt() {
 		}
 	}
 	return array( 'ok' => true, 'rows' => $rows, 'total' => count( $all ), 'borang' => $borang, 'at' => gmdate( 'c', (int) filemtime( $f ) ) );
+}
+
+function pt_iamon_aipt_setunit( $ids, $unit ) {
+	$f = pt_iamon_aipt_file();
+	if ( '' === $f || ! $ids || '' === $unit ) {
+		return array( 'ok' => false, 'error' => 'Data atau parameter tidak lengkap.' );
+	}
+	$fh = fopen( $f, 'c+' );
+	if ( ! $fh || ! flock( $fh, LOCK_EX ) ) {
+		return array( 'ok' => false, 'error' => 'Berkas data sedang dipakai.' );
+	}
+	$raw = stream_get_contents( $fh );
+	$st  = json_decode( (string) $raw, true );
+	if ( ! is_array( $st ) || ! isset( $st['store']['-kjs'] ) ) {
+		flock( $fh, LOCK_UN );
+		fclose( $fh );
+		return array( 'ok' => false, 'error' => 'Data kerja sama tidak ditemukan.' );
+	}
+	copy( $f, $f . '.bak-iamon-' . gmdate( 'Ymd-His' ) );
+	$v  = $st['store']['-kjs'];
+	$gz = is_string( $v ) && 0 === strpos( $v, 'gz:' );
+	$js = $gz ? (string) gzdecode( base64_decode( substr( $v, 3 ) ) ) : ( is_string( $v ) ? $v : wp_json_encode( $v ) );
+	$k  = json_decode( $js, true );
+	$n  = 0;
+	if ( isset( $k['rows'] ) && is_array( $k['rows'] ) ) {
+		foreach ( $k['rows'] as &$r ) {
+			if ( is_array( $r ) && isset( $r['id'] ) && in_array( (string) $r['id'], $ids, true ) ) {
+				$r['unit'] = $unit;
+				$n++;
+			}
+		}
+		unset( $r );
+	}
+	$out                   = wp_json_encode( $k, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+	$st['store']['-kjs']   = $gz ? 'gz:' . base64_encode( gzencode( $out ) ) : $out;
+	$st['rev']             = ( (int) ( isset( $st['rev'] ) ? $st['rev'] : 0 ) ) + 1;
+	ftruncate( $fh, 0 );
+	rewind( $fh );
+	fwrite( $fh, wp_json_encode( $st, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+	fflush( $fh );
+	flock( $fh, LOCK_UN );
+	fclose( $fh );
+	return array( 'ok' => true, 'updated' => $n, 'rev' => $st['rev'] );
 }
 

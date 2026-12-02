@@ -626,7 +626,7 @@ function renderAna(){
  // 6 kerja sama AIPT
  if(!AI.ok){h+=`<section class="card"><h3>Pelaksanaan MoU dan MoA dengan mitra</h3><div class="empty">${esc(AI.msg)}</div></section>`}
  else{
-  const DK=['MoU','MoA/PKS','IA'].map(k=>({k,l:k,c:DOKC[k]}));const PR=pf?[pf,'S1/S2']:['S1','S2','S1/S2'];const prl=p=>p==='S1/S2'?'S1/S2 (belum dipisah)':PX[p].l;
+  const DK=['MoU','MoA/PKS','IA'].map(k=>({k,l:k,c:DOKC[k]}));const PR=pf?[pf,'S1/S2']:['S1','S2','S1/S2'];const prl=p=>p==='S1/S2'?'S1 & S2 (bersama / belum dipisah)':PX[p].l;
   h+=`<section class="card"><h3>Dokumen kerja sama Arsitektur (AIPT 4.1)</h3><p class="hint">Sumber: Peta Jaringan aplikasi Simulasi IAPT 4.1${AI.at?' · data per '+esc(new Date(AI.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})):''}. Prodi dari kolom unit pelaksana; bila kosong, dokumen dideteksi dari nama mitra/bidang (ditandai *) sehingga belum dipisah S1/S2. ${AI.n?esc(AI.n)+' dokumen kerja sama UNMER di AIPT 4.1; '+esc(K.length)+' tampil pada cakupan ini.':''}</p>${legend(DK)}${sbars(PR.map(p=>({l:prl(p),v:Object.fromEntries(DK.map(d=>[d.k,K.filter(r=>r.prodi===p&&r.dok===d.k).length]))})),DK)}
   <div class="grid3"><div><h4>Masa berlaku</h4>${gbars([{l:'Aktif',v:{n:K.filter(kjsAktif).length}},{l:'Kedaluwarsa',v:{n:K.filter(r=>!kjsAktif(r)).length}},{l:'Tanpa tanggal akhir',v:{n:K.filter(r=>!r.akhir).length}}],[{k:'n',c:'var(--acc)',l:'Dokumen'}])}</div>
   <div><h4>Dalam dan luar negeri</h4>${gbars([{l:'Dalam negeri',v:{n:K.filter(r=>!r.cc||r.cc==='ID').length}},{l:'Luar negeri',v:{n:K.filter(r=>r.cc&&r.cc!=='ID').length}}],[{k:'n',c:'var(--acc)',l:'Dokumen'}])}</div>
