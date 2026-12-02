@@ -157,6 +157,27 @@ function pt_iamon_api( $ep ) {
 		if ( ! is_array( $in ) || ! isset( $in['data']['items'] ) || ! is_array( $in['data']['items'] ) ) {
 			pt_iamon_json( array( 'error' => 'Format data tidak valid.' ), 400 );
 		}
+		$okst  = array( 'rencana', 'ia', 'laksana', 'lapor', 'selesai' );
+		$clean = array();
+		foreach ( $in['data']['items'] as $it ) {
+			if ( ! is_array( $it ) || ! isset( $it['ia'] ) || ! preg_match( '/^(0[1-9]|1[0-8])$/', (string) $it['ia'] ) ) {
+				continue;
+			}
+			if ( ! isset( $it['status'] ) || ! in_array( $it['status'], $okst, true ) ) {
+				$it['status'] = 'rencana';
+			}
+			if ( ! isset( $it['prodi'] ) || ! in_array( $it['prodi'], array( 'S1', 'S2' ), true ) ) {
+				$it['prodi'] = 'S1';
+			}
+			if ( ! isset( $it['id'] ) || ! is_string( $it['id'] ) || ! preg_match( '/^[A-Za-z0-9_-]{1,40}$/', $it['id'] ) ) {
+				$it['id'] = 'k' . wp_generate_password( 10, false );
+			}
+			$clean[] = $it;
+		}
+		$in['data']['items'] = $clean;
+		if ( ! isset( $in['data']['settings'] ) || ! is_array( $in['data']['settings'] ) ) {
+			$in['data']['settings'] = new stdClass();
+		}
 		if ( ! is_dir( PT_IAMON_DATA ) ) {
 			wp_mkdir_p( PT_IAMON_DATA );
 		}
@@ -187,8 +208,14 @@ function pt_iamon_api( $ep ) {
 			'by'   => wp_get_current_user()->display_name,
 			'data' => $in['data'],
 		);
-		file_put_contents( $p . '.tmp', wp_json_encode( $out ) );
-		rename( $p . '.tmp', $p );
+		$js = wp_json_encode( $out );
+		$wr = ( false !== $js ) ? file_put_contents( $p . '.tmp', $js ) : false;
+		if ( false === $wr || $wr !== strlen( $js ) || ! rename( $p . '.tmp', $p ) ) {
+			@unlink( $p . '.tmp' );
+			flock( $fh, LOCK_UN );
+			fclose( $fh );
+			pt_iamon_json( array( 'error' => 'Server gagal menulis data (ruang disk?). Data lama tetap utuh.' ), 500 );
+		}
 		flock( $fh, LOCK_UN );
 		fclose( $fh );
 		pt_iamon_json( array( 'ok' => true, 'rev' => $out['rev'], 'at' => $out['at'], 'by' => $out['by'] ) );
@@ -248,6 +275,9 @@ function pt_iamon_api( $ep ) {
 			if ( move_uploaded_file( $fl['tmp_name'], $dir . '/' . $name ) ) {
 				$done[] = $name;
 			}
+		}
+		if ( $done ) {
+			@file_put_contents( PT_IAMON_DATA . '/pasang.log', gmdate( 'c' ) . "\t" . wp_get_current_user()->user_login . "\t" . implode( ',', $done ) . "\n", FILE_APPEND );
 		}
 		pt_iamon_json( array( 'ok' => true, 'files' => $done ) );
 	}
@@ -335,13 +365,20 @@ function pt_iamon_aipt( $semua = false ) {
 			continue;
 		}
 		if ( '' !== trim( $unit ) ) {
-			if ( ! preg_match( '/arsitektur/i', $unit ) ) {
-				continue;
-			}
+			if ( ! preg_match( '/arsitek/i', $unit ) ) {
+				if ( preg_match( '/\bFT\b|fakultas teknik|teknik/i', $unit ) && ! preg_match( '/sipil|mesin|elektro|industri|informatika/i', $unit ) ) {
+					$prodi = 'S1/S2';
+					$est   = true;
+					$lvl   = 'bidang';
+				} else {
+					continue;
+				}
+			} else {
 			$has2  = (bool) preg_match( '/\bS-?2\b|magister|pasca/i', $unit );
 			$has1  = (bool) preg_match( '/\bS-?1\b|sarjana/i', $unit );
 			$prodi = ( $has1 && $has2 ) ? 'S1/S2' : ( $has2 ? 'S2' : ( $has1 ? 'S1' : 'S1/S2' ) );
-		} elseif ( preg_match( '/arsitektur|architect|perumahan|permukiman|tata ruang|perencanaan kota|urban|heritage|cagar budaya/i', $txt ) ) {
+			}
+		} elseif ( preg_match( '/arsitek|architect|\bIAI\b|perumahan|permukiman|tata ruang|perencanaan kota|urban|heritage|cagar budaya/i', $txt ) ) {
 			$prodi = 'S1/S2';
 			$est   = true;
 		} elseif ( preg_match( '/\b(FT|PUPR|PLN|IAI|PDAM|BBWS)\b|teknik|arsitek|sipil|insinyur|konstruksi|kontraktor|pekerjaan umum|engineering|properti|semen|baja/i', $txt ) ) {
@@ -385,42 +422,69 @@ function pt_iamon_aipt_setunit( $ids, $unit, $geo = null ) {
 		return array( 'ok' => false, 'error' => 'Berkas data sedang dipakai.' );
 	}
 	$raw = stream_get_contents( $fh );
-	$st  = json_decode( (string) $raw, true );
-	if ( ! is_array( $st ) || ! isset( $st['store']['-kjs'] ) ) {
+	$st  = json_decode( (string) $raw );
+	if ( ! is_object( $st ) || ! isset( $st->store ) || ! is_object( $st->store ) || ! isset( $st->store->{'-kjs'} ) ) {
 		flock( $fh, LOCK_UN );
 		fclose( $fh );
 		return array( 'ok' => false, 'error' => 'Data kerja sama tidak ditemukan.' );
 	}
-	copy( $f, $f . '.bak-iamon-' . gmdate( 'Ymd-His' ) );
-	$v  = $st['store']['-kjs'];
-	$gz = is_string( $v ) && 0 === strpos( $v, 'gz:' );
-	$js = $gz ? (string) gzdecode( base64_decode( substr( $v, 3 ) ) ) : ( is_string( $v ) ? $v : wp_json_encode( $v ) );
-	$k  = json_decode( $js, true );
-	$n  = 0;
-	if ( isset( $k['rows'] ) && is_array( $k['rows'] ) ) {
-		foreach ( $k['rows'] as &$r ) {
-			if ( is_array( $r ) && isset( $r['id'] ) && in_array( (string) $r['id'], $ids, true ) ) {
-				if ( '' !== $unit ) {
-					$r['unit'] = $unit;
-				}
-				if ( $geo ) {
-					$r['lat'] = $geo[0];
-					$r['lon'] = $geo[1];
-				}
-				$n++;
-			}
-		}
-		unset( $r );
+	$v   = $st->store->{'-kjs'};
+	$gz  = is_string( $v ) && 0 === strpos( $v, 'gz:' );
+	$bin = $gz ? base64_decode( substr( $v, 3 ), true ) : false;
+	$js  = $gz ? ( false !== $bin ? @gzdecode( $bin ) : false ) : ( is_string( $v ) ? $v : wp_json_encode( $v ) );
+	$k   = is_string( $js ) ? json_decode( $js ) : null;
+	if ( ! is_object( $k ) || ! isset( $k->rows ) || ! is_array( $k->rows ) ) {
+		flock( $fh, LOCK_UN );
+		fclose( $fh );
+		return array( 'ok' => false, 'error' => 'Data kerja sama tidak dapat dibaca; tidak ada yang diubah.' );
 	}
-	$out                   = wp_json_encode( $k, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
-	$st['store']['-kjs']   = $gz ? 'gz:' . base64_encode( gzencode( $out ) ) : $out;
-	$st['rev']             = ( (int) ( isset( $st['rev'] ) ? $st['rev'] : 0 ) ) + 1;
+	$n = 0;
+	foreach ( $k->rows as $r ) {
+		if ( is_object( $r ) && isset( $r->id ) && in_array( (string) $r->id, $ids, true ) ) {
+			if ( '' !== $unit ) {
+				$r->unit = $unit;
+			}
+			if ( $geo ) {
+				$r->lat = $geo[0];
+				$r->lon = $geo[1];
+			}
+			$n++;
+		}
+	}
+	if ( ! $n ) {
+		flock( $fh, LOCK_UN );
+		fclose( $fh );
+		return array( 'ok' => true, 'updated' => 0 );
+	}
+	$out = wp_json_encode( $k, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+	$enc = $gz ? gzencode( $out ) : $out;
+	if ( false === $out || false === $enc ) {
+		flock( $fh, LOCK_UN );
+		fclose( $fh );
+		return array( 'ok' => false, 'error' => 'Gagal menyusun data; tidak ada yang diubah.' );
+	}
+	copy( $f, $f . '.bak-iamon-' . gmdate( 'Ymd-His' ) );
+	$baks = glob( $f . '.bak-iamon-*' );
+	if ( is_array( $baks ) && count( $baks ) > 5 ) {
+		sort( $baks );
+		foreach ( array_slice( $baks, 0, count( $baks ) - 5 ) as $b ) {
+			@unlink( $b );
+		}
+	}
+	$st->store->{'-kjs'} = $gz ? 'gz:' . base64_encode( $enc ) : $enc;
+	$st->rev             = ( (int) ( isset( $st->rev ) ? $st->rev : 0 ) ) + 1;
+	$all                 = wp_json_encode( $st, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+	if ( false === $all ) {
+		flock( $fh, LOCK_UN );
+		fclose( $fh );
+		return array( 'ok' => false, 'error' => 'Gagal menyusun data; tidak ada yang diubah.' );
+	}
 	ftruncate( $fh, 0 );
 	rewind( $fh );
-	fwrite( $fh, wp_json_encode( $st, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+	fwrite( $fh, $all );
 	fflush( $fh );
 	flock( $fh, LOCK_UN );
 	fclose( $fh );
-	return array( 'ok' => true, 'updated' => $n, 'rev' => $st['rev'] );
+	return array( 'ok' => true, 'updated' => $n, 'rev' => $st->rev );
 }
 

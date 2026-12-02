@@ -14,7 +14,7 @@
    PICTURE: matriks cakupan 18 IA × prodi seperti daftar gambar; elemen DEPILAR seperti lembar spesifikasi
    COLOUR and TYPE: kertas #f4f0e8, tinta arang #24211d, beton #e7e1d6, bata terakota #b5532a, toska #00819e; Archivo + Manrope
    LAYOUT: kop gambar di atas, angka kunci + matriks di layar pertama, tab per lembar */
-:root{color-scheme:light dark;--bg:light-dark(#f4f0e8,#1c1b19);--ink:light-dark(#24211d,#efe9de);--mut:light-dark(#6b6358,#a89f92);--line:light-dark(#ddd4c6,#36322c);--soft:light-dark(#ebe5da,#25231f);--card:light-dark(#fffdf8,#22201d);--grid:light-dark(rgba(0,129,158,.07),rgba(95,179,187,.07));--acc:light-dark(#b5532a,#e07448);--acc2:light-dark(#00819e,#2a9fb0);--y:light-dark(#b5532a,#e07448);--yi:#fffaf3;--ok:light-dark(#2f7a4a,#6fcf97);--warn:light-dark(#a8620a,#e8a640);--bad:light-dark(#b42318,#ff7a6e);--s1:light-dark(#b5532a,#e07448);--s2:light-dark(#00819e,#2a9fb0);--d1:light-dark(#0f9d7a,#00a888);--d2:light-dark(#c98a0b,#d28e05);--d3:light-dark(#7a55d6,#9887ef)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f0e8,#1c1b19);--ink:light-dark(#24211d,#efe9de);--mut:light-dark(#6b6358,#a89f92);--line:light-dark(#ddd4c6,#36322c);--soft:light-dark(#ebe5da,#25231f);--card:light-dark(#fffdf8,#22201d);--grid:light-dark(rgba(0,129,158,.07),rgba(95,179,187,.07));--acc:light-dark(#b5532a,#b8552b);--acc2:light-dark(#00819e,#2a9fb0);--y:light-dark(#b5532a,#b8552b);--yi:#fffaf3;--ok:light-dark(#2f7a4a,#6fcf97);--warn:light-dark(#a8620a,#e8a640);--bad:light-dark(#b42318,#ff7a6e);--s1:light-dark(#b5532a,#e07448);--s2:light-dark(#00819e,#2a9fb0);--d1:light-dark(#0f9d7a,#00a888);--d2:light-dark(#c98a0b,#d28e05);--d3:light-dark(#7a55d6,#9887ef);--both:light-dark(#6b2a12,#f2b08c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -50,7 +50,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mut);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mx td.c{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;width:56px}
+.mx td{vertical-align:middle}.mx td.c{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;width:56px}
 .c0{color:var(--mut);background:repeating-linear-gradient(45deg,transparent 0 5px,var(--soft) 5px 10px)}
 .c1{background:light-dark(#fff3c4,#3b3315)}.c2{background:light-dark(#ffe58a,#5a4a14)}.c3{background:var(--y);color:var(--yi)}
 .grp td{background:var(--soft);font-weight:700;font-size:13px}
@@ -93,7 +93,7 @@ legend{font-weight:700;padding:0 6px;font-size:15px}
 footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
 .scroll{overflow-x:auto}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .q{grid-column:1/-1}}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.key{grid-column:1/-1}.fg{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}
+@media(max-width:600px){nav[role=tablist]{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav[role=tablist] button{flex:none}header.band{padding-top:16px}header.band h1{font-size:24px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi.key{grid-column:1/-1}.fg{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 /* ---- tema arsitektur ---- */
@@ -288,6 +288,15 @@ table.er tr.pri td{background:light-dark(#fbeee6,#3a261c)}
    <li><b>Celah cakupan</b>: jenis IA yang berlaku untuk prodi tetapi belum memiliki kegiatan pada tahun akademik terpilih.</li>
    <li><b>Tahun akademik</b> dihitung dari tanggal mulai: Agustus–Juli. Semester gasal Agustus–Januari, genap Februari–Juli. Sesuaikan bila kalender akademik UNMER berbeda.</li>
   </ul>
+  <h3>Pengisian dan keamanan data</h3>
+  <ul>
+   <li><b>Validasi formulir</b>: nama kegiatan wajib diisi dan bagian "…" pada nama baku harus dilengkapi; tanggal selesai tidak boleh sebelum tanggal mulai. Tombol Esc tidak menutup formulir yang belum disimpan — gunakan Simpan atau Batal.</li>
+   <li><b>Kota, negara mitra</b>: ketik minimal 2 huruf untuk memilih dari daftar kota AIPT 4.1 dan negara. Untuk kota lain, pilih baris "Cari … di OpenStreetMap" atau tekan Enter. Memilih kota mengisi geotag; mengganti kota tanpa koordinat mengosongkan geotag lama.</li>
+   <li><b>Pulihkan dari JSON</b> meminta konfirmasi lebih dulu karena mengganti seluruh data (di pindotutuko.id: untuk semua pengguna); baris yang tidak dikenali dilewati dan jumlahnya disebutkan.</li>
+   <li><b>Simpan gagal</b>: bila koneksi terputus atau ada pengguna lain menyimpan bersamaan, perubahan tidak tersimpan dan data terbaru dimuat ulang; ulangi perubahan. Server memeriksa format data sebelum menulis dan menolak penyimpanan bila penulisan berkas gagal, sehingga data lama tetap utuh.</li>
+   <li><b>Ekspor CSV</b> (daftar kegiatan dan rekap) menetralkan isian yang diawali =, +, − atau @ agar tidak dijalankan sebagai rumus di Excel. Rekap CSV memuat kolom Jumlah; indikator yang tidak dapat dijumlahkan antartahun (mitra unik, rerata, dokumen aktif, mitra luar negeri aktif) ditampilkan "–".</li>
+   <li><b>Rekap dan peta</b> hanya memuat dokumen kerja sama tingkat prodi Arsitektur; dokumen bidang (mis. tingkat fakultas yang diperkirakan relevan) tetap tampil di Analitik dengan tanda perkiraan.</li>
+  </ul>
   <h3>Batasan</h3>
   <ul>
    <li>Rekap dan analitik memakai kriteria dan elemen IAPS DEPILAR 1.0 (Buku 3/4, 9 Juni 2026). Keterkaitan jenis IA dengan elemen disusun aplikasi sebagai panduan kerja, bukan ketetapan LAMDEPILAR; nama kriteria umum dari Daftar IA tetap ditampilkan di Katalog IA.</li><li>Kegiatan dicocokkan dengan dokumen kerja sama AIPT 4.1 lewat nama mitra (dinormalkan) atau pilihan dokumen di formulir; nama mitra yang ditulis berbeda dapat tidak tercocokkan.</li>
@@ -359,17 +368,20 @@ function lsGet(){try{return JSON.parse(localStorage.getItem(LSK)||'null')}catch(
 function lsSet(){try{localStorage.setItem(LSK,JSON.stringify(S));return true}catch(e){return false}}
 if(!SV&&!S.items.length&&!Object.keys(S.settings).length){const l=lsGet();if(l&&l.items){S=l}}
 function setMode(){if(SV){$('#mdot').classList.add('on');$('#mtext').textContent='Server pindotutuko.id'+(AT?' · terakhir disimpan '+new Date(AT).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})+(BY?' oleh '+BY:''):'')+(canEdit()?'':' · hanya lihat');return}const on=mode==='art';$('#mdot').classList.toggle('on',true);$('#mtext').textContent=on?'Penyimpanan: bersama di artifact':(lsGet()!==null||lsSet()?'Penyimpanan: browser ini (unduh cadangan JSON rutin)':'Penyimpanan: sementara (tidak tersimpan)')}
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+function toast(t){const e=$('#toast');const host=(typeof dlg!=='undefined'&&dlg.open)?dlg:document.body;if(e.parentNode!==host)host.appendChild(e);e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
 function canEdit(){return !SV||!!SV.edit}
 async function srvSave(fn,msg,tries){
- const r=await fetch(SV.api+'save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-PT-Nonce':SV.nonce},body:JSON.stringify({rev:REV,data:S})});
+ let r;try{r=await fetch(SV.api+'save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-PT-Nonce':SV.nonce},body:JSON.stringify({rev:REV,data:S})})}catch(e){toast('Gagal menyimpan: koneksi ke server terputus. Perubahan dibatalkan; coba lagi.');await srvLoad();return}
  let j={};try{j=await r.json()}catch(e){}
  if(r.status===409&&j.current&&tries<2){S=norm(j.current.data);REV=j.current.rev;fn(S);return srvSave(fn,msg,tries+1)}
- if(!r.ok){toast('Gagal menyimpan: '+(j.error||r.status));await srvLoad();return}
+ if(!r.ok){toast(r.status===409?'Gagal menyimpan: data sedang diubah pengguna lain. Data terbaru dimuat; ulangi perubahan.':'Gagal menyimpan: '+(j.error||r.status)+'. Perubahan dibatalkan.');await srvLoad();return}
  REV=j.rev;BY=j.by;AT=j.at;toast(msg||'Tersimpan di server');
 }
-async function srvLoad(){try{const r=await fetch(SV.api+'data',{credentials:'same-origin'});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);S=norm(j.data);REV=j.rev||0;BY=j.by||'';AT=j.at||''}catch(e){toast('Gagal memuat data server: '+e.message)}renderSet();renderAll()}
-function norm(d){d=d&&typeof d==='object'?d:{};return{v:1,settings:d.settings&&!Array.isArray(d.settings)?d.settings:{},items:Array.isArray(d.items)?d.items:[]}}
+let LOADED=!SV;
+async function srvLoad(){try{const r=await fetch(SV.api+'data',{credentials:'same-origin'});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);S=norm(j.data);REV=j.rev||0;BY=j.by||'';AT=j.at||''}catch(e){toast('Gagal memuat data server: '+e.message)}if(!LOADED){LOADED=true;$$('select[data-init]').forEach(e=>delete e.dataset.init);RK.ts=''}renderSet();renderAll()}
+function normItem(x){if(!x||typeof x!=='object'||!IAM[String(x.ia)])return null;x.ia=String(x.ia);if(!STM[x.status])x.status='rencana';if(x.prodi!=='S1'&&x.prodi!=='S2')x.prodi=IAM[x.ia].p[0];if(typeof x.id!=='string'||!x.id)x.id='k'+Math.random().toString(36).slice(2,10);if(!x.bukti||typeof x.bukti!=='object')x.bukti={};if(!x.rinci||typeof x.rinci!=='object')x.rinci={};['mulai','selesai','ttdTgl'].forEach(f=>{if(x[f]&&!/^\d{4}-\d\d-\d\d$/.test(String(x[f])))x[f]=''});return x}
+let NORMDROP=0;
+function norm(d){d=d&&typeof d==='object'?d:{};const it=Array.isArray(d.items)?d.items.map(normItem).filter(Boolean):[];NORMDROP=(Array.isArray(d.items)?d.items.length:0)-it.length;return{v:1,settings:d.settings&&typeof d.settings==='object'&&!Array.isArray(d.settings)?d.settings:{},items:it}}
 async function commit(fn,msg){
  fn(S);
  if(SV){await srvSave(fn,msg,0);renderAll();return}
@@ -377,7 +389,7 @@ async function commit(fn,msg){
  if(mode==='art'){
   const json=JSON.stringify(S).replace(/</g,'\\u003c');
   const html=SRC.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
-  try{await ART.publish(html);toast(msg||'Tersimpan')}catch(e){const c=e&&(e.code||e.message)||'';toast(/not_writer|not_granted/.test(c)?'Anda hanya dapat melihat; perubahan tidak tersimpan':(/conflict/.test(c)?'Ada perubahan lain lebih dulu; halaman dimuat ulang':'Gagal menyimpan: '+c))}
+  try{await ART.publish(html);toast(msg||'Tersimpan')}catch(e){const c=e&&(e.code||e.message)||'';toast(/not_writer|not_granted/.test(c)?'Anda hanya dapat melihat; perubahan tidak tersimpan':(/conflict/.test(c)?'Ada perubahan lain lebih dulu; perubahan ini tidak tersimpan. Muat ulang halaman lalu ulangi.':'Gagal menyimpan: '+c))}
  }else{toast(msg||'Tersimpan di browser ini')}
  renderAll();
 }
@@ -392,8 +404,8 @@ function due(x){const end=x.selesai||x.mulai;if(!end)return'';return addDays(end
 function late(x){const d=due(x);return x.status!=='selesai'&&d&&today()>d&&!(x.bukti||{})['Notulen/laporan kegiatan']}
 function nomor(x){const kode=(x.prodi==='S2'?S.settings.k2:S.settings.k1)||'[kode prodi]';const d=x.mulai||today();return 'IA-'+x.ia+'/'+kode+'/UNMER/'+ROM[+d.split('-')[1]-1]+'/'+d.split('-')[0]}
 function tsList(){return[...new Set(S.items.map(x=>ta(x.mulai)).filter(Boolean))].sort().reverse()}
-function fillTS(sel,all){const v=sel.value,L=taOptions();sel.innerHTML=(all?'<option value="">Semua tahun</option>':'<option value="">Semua tahun</option>')+L.map(t=>'<option'+(t===v?' selected':'')+'>'+esc(t)+'</option>').join('');if(!sel.dataset.init&&L.length){const D=tsList(),cur=ta(today());sel.value=sel.id==='kTS'?'':(D.includes(cur)?cur:(D[0]||cur));sel.dataset.init=1}}
-function pill(s){return'<span class="pill s-'+s+'">'+esc(STM[s]||s)+'</span>'}
+function fillTS(sel,all){const v=sel.value,L=taOptions();sel.innerHTML=(all?'<option value="">Semua tahun</option>':'<option value="">Semua tahun</option>')+L.map(t=>'<option'+(t===v?' selected':'')+'>'+esc(t)+'</option>').join('');if(LOADED&&!sel.dataset.init&&L.length){const D=tsList(),cur=ta(today());sel.value=sel.id==='kTS'?'':(D.includes(cur)?cur:(D[0]||cur));sel.dataset.init=1}}
+function pill(s){const k=STM[s]?s:'rencana';return'<span class="pill s-'+k+'">'+esc(STM[s]||String(s||''))+'</span>'}
 function filt(ts,pd){return S.items.filter(x=>(!ts||ta(x.mulai)===ts)&&(!pd||x.prodi===pd))}
 
 function renderDash(){
@@ -410,7 +422,7 @@ function renderDash(){
   h+=`<tr><td><button class="lnk" data-dl="ia:${i.k}:"><b>IA-${i.k}</b> ${esc(i.n)}</button></td>`+['S1','S2'].map(p=>{if(!i.p.includes(p))return'<td class="c na">–</td>';if(pd&&p!==pd)return'<td class="c na">·</td>';const n=L.filter(x=>x.ia===i.k&&x.prodi===p).length;return`<td class="c ${cls(n)} cl" data-dl="ia:${i.k}:${p}" title="${n} kegiatan IA-${i.k} ${p}${i.opt===p?' (opsional)':''} · klik untuk melihat/menambah">${n}${i.opt===p?'<span class="hint">*</span>':''}</td>`}).join('')+'</tr>'}
  $('#mx').innerHTML=h+'</tbody>';
  const todo=[];
- for(const x of L){if(late(x))todo.push([0,x,'Laporan terlambat sejak '+fmt(due(x))]);else if(x.status!=='selesai'&&due(x)&&due(x)>=today()&&x.selesai&&x.selesai<=today())todo.push([1,x,'Laporan jatuh tempo '+fmt(due(x))]);else if(x.status==='rencana'&&x.mulai&&x.mulai<=addDays(today(),14))todo.push([2,x,'IA belum ditandatangani, mulai '+fmt(x.mulai)]);else if(x.status==='selesai'&&prog(x)<1)todo.push([3,x,'Selesai, bukti baru '+Math.round(prog(x)*100)+'%'])}
+ for(const x of L){if(late(x))todo.push([0,x,'Laporan terlambat sejak '+fmt(due(x))]);else if(x.status!=='selesai'&&due(x)&&due(x)>=today()&&(x.selesai||x.mulai)&&(x.selesai||x.mulai)<=today())todo.push([1,x,'Laporan jatuh tempo '+fmt(due(x))]);else if(x.status==='rencana'&&x.mulai&&x.mulai<=addDays(today(),14))todo.push([2,x,'IA belum ditandatangani, mulai '+fmt(x.mulai)]);else if(x.status==='selesai'&&prog(x)<1)todo.push([3,x,'Selesai, bukti baru '+Math.round(prog(x)*100)+'%'])}
  todo.sort((a,b)=>a[0]-b[0]);
  $('#todo').innerHTML=todo.length?'<table class="list"><tbody>'+todo.slice(0,8).map(([p,x,t])=>`<tr data-id="${esc(x.id)}" title="Klik untuk detail dan ubah"><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="${p===0?'late':'hint'}">${esc(t)}</span></td><td class="n" style="vertical-align:middle;color:var(--acc2);white-space:nowrap">Detail ›</td></tr>`).join('')+'</tbody></table>'+(todo.length>8?`<p class="hint">+${todo.length-8} lainnya</p>`:''):'<div class="empty">'+(L.length?'Tidak ada yang mendesak.':'Belum ada kegiatan. Klik "+ Kegiatan baru" atau pilih dari Katalog IA.')+'</div>';
  $('#stg').innerHTML=ST.map(([k,v])=>{const n=L.filter(x=>x.status===k).length,pc=L.length?n/L.length*100:0;return`<div class="stgr" data-dl="st:${k}" title="Klik untuk melihat kegiatan tahap ${esc(v)}" style="display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:2px 0;padding:4px 0;font-size:14px;cursor:pointer"><span>${esc(v)}</span><div class="bar"><i style="width:${pc}%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">${n}</span></div>`}).join('');
@@ -471,7 +483,7 @@ function drawForm(){
  ${fld('f_biaya','Pembiayaan',x.biaya,'text','','Ditanggung masing-masing pihak')}
  ${fld('f_batas','Batas laporan (hari setelah selesai)',x.batas,'number')}
  </div>
- <fieldset><legend>Rincian khusus IA-${esc(x.ia)}</legend><div class="fg">${i.r.map(([k,l,t,o])=>fld('r_'+k,l,(x.rinci||{})[k]??(t==='text'&&o?o:''),t==='text'?'text':t,o)).join('')}</div></fieldset>
+ <fieldset><legend>Rincian khusus IA-${esc(x.ia)}</legend><div class="fg">${i.r.map(([k,l,t,o])=>fld('r_'+k,l,(x.rinci||{})[k]??'',t==='text'?'text':t,o)).join('')}</div></fieldset>
  <fieldset><legend>Isi dokumen IA &amp; penanda tangan</legend><p class="hint" style="margin:0 0 8px">Dipakai saat mengunduh IA terisi. Kaprodi dan Dekan/Direktur diambil dari Pengaturan.</p><div class="fg">
  ${fld('f_manfU','Manfaat bagi UNMER',x.manfU,'area')}${fld('f_manfM','Manfaat bagi mitra',x.manfM,'area')}
  ${fld('f_tjU','Tanggung jawab UNMER',x.tjU,'area')}${fld('f_tjM','Tanggung jawab mitra',x.tjM,'area')}
@@ -486,13 +498,13 @@ function drawForm(){
  <fieldset><legend>Catatan &amp; tindak lanjut</legend><textarea id="f_cat">${esc(x.cat||'')}</textarea></fieldset>`;
  const ex=S.items.some(y=>y.id===x.id);
  $('#dF').innerHTML=(ex?'<button type="button" class="dan" id="fDel">Hapus</button><span style="flex:1"></span>':'')+'<button type="button" id="fCan">Batal</button><button type="button" class="pri" id="fSave">Simpan</button>';
- $('#f_ia').onchange=()=>{grab();const k=$('#f_ia').value,j=IAM[k];if(!cur.nama||cur.nama===IAM[cur.ia].t)cur.nama=j.t;cur.ia=k;if(!j.p.includes(cur.prodi))cur.prodi=j.p[0];drawForm()};
+ $('#f_ia').onchange=()=>{const old=cur.ia;grab();const k=$('#f_ia').value,j=IAM[k];if(!cur.nama||cur.nama===IAM[old].t)cur.nama=j.t;cur.ia=k;if(!j.p.includes(cur.prodi))cur.prodi=j.p[0];drawForm()};
  $('#f_prodi').onchange=()=>{grab();drawForm()};
  cityCombo($('#f_negara'),$('#f_geo'));
  $('#f_geoBtn').onclick=async()=>{const q=[$('#f_mitra').value,$('#f_negara').value].filter(Boolean).join(', ');if(!q){toast('Isi mitra/kota dulu');return}toast('Mencari koordinat…');const g=await geocode(q)||await geocode($('#f_negara').value);if(g){$('#f_geo').value=g.join(', ');toast('Koordinat ditemukan; periksa di peta')}else toast('Tidak ditemukan; isi manual (klik kanan di Google Maps untuk menyalin koordinat)')};
  $('#f_kjs').onchange=()=>{const r=AI.rows.find(z=>z.id===$('#f_kjs').value);if(!r)return;const st=(id,v)=>{const e=$('#'+id);if(e&&!e.value&&v)e.value=v};st('f_mitra',r.mitra);if(r.lat&&r.lon)st('f_geo',r.lat+', '+r.lon);st('f_negara',[r.kota,r.negara].filter(Boolean).join(', '));st('f_rujuk',[r.dok,r.no?'No. '+r.no:'',r.tgl?'tanggal '+fmt(r.tgl):''].filter(Boolean).join(' '));const lg=$('#f_lingkup');if(lg&&!lg.value)lg.value=r.cc&&r.cc!=='ID'?'Internasional':'Nasional'};$('#f_mulai').onchange=()=>{grab();$('#f_nomor').placeholder=nomor(cur)};
  $('#fCan').onclick=()=>dlg.close();
- $('#fSave').onclick=()=>{grab();if(!cur.nama){$('#f_nama').focus();toast('Nama kegiatan wajib diisi');return}const it=JSON.parse(JSON.stringify(cur));dlg.close();commit(T=>{const k=T.items.findIndex(y=>y.id===it.id);if(k>=0)T.items[k]=it;else T.items.push(it)},'Kegiatan tersimpan')};
+ $('#fSave').onclick=()=>{grab();if(!cur.nama){$('#f_nama').focus();toast('Nama kegiatan wajib diisi');return}if(/…/.test(cur.nama)){$('#f_nama').focus();toast('Lengkapi bagian "…" pada nama kegiatan');return}if(cur.mulai&&cur.selesai&&cur.selesai<cur.mulai){$('#f_selesai').focus();toast('Tanggal selesai tidak boleh sebelum tanggal mulai');return}const it=JSON.parse(JSON.stringify(cur));dlg.close();commit(T=>{const k=T.items.findIndex(y=>y.id===it.id);if(k>=0)T.items[k]=it;else T.items.push(it)},'Kegiatan tersimpan')};
  if(ex)$('#fDel').onclick=()=>confirmBox('Hapus kegiatan "'+cur.nama+'"? Tindakan ini tidak dapat dibatalkan.',()=>{const id=cur.id;dlg.close();commit(T=>{T.items=T.items.filter(y=>y.id!==id)},'Kegiatan dihapus')});
 }
 function grab(){
@@ -504,7 +516,7 @@ function grab(){
 }
 function iaText(x){
  const i=IAM[x.ia],r=x.rinci||{},pd=x.prodi==='S2'?'Magister':'Sarjana';
- const rows=[['Nomor',x.nomor||nomor(x)],['Nomor Mitra',x.nomorm],['Rujukan Perjanjian',x.rujuk],['Nama Kegiatan',x.nama],['Jenis Kegiatan','IA-'+x.ia+' '+i.n],['Institusi Penyelenggara','Universitas Merdeka Malang – '+(x.mitra||'')],['Unit Penanggung Jawab','Program Studi '+pd+' Arsitektur Universitas Merdeka Malang & '+(x.unitm||'')],
+ const rows=[['Nomor',x.nomor||nomor(x)],['Nomor Mitra',x.nomorm],['Rujukan Perjanjian',x.rujuk],['Nama Kegiatan',x.nama],['Jenis Kegiatan','IA-'+x.ia+' '+i.n],['Institusi Penyelenggara','Universitas Merdeka Malang – '+(x.mitra||'[institusi mitra]')],['Unit Penanggung Jawab','Program Studi '+pd+' Arsitektur Universitas Merdeka Malang & '+(x.unitm||'[unit mitra]')],
  ['Rincian Kegiatan',[...i.r.map(([k,l])=>r[k]?l+': '+r[k]:''),x.mulai?'Hari/tanggal: '+fmt(x.mulai)+(x.selesai&&x.selesai!==x.mulai?' s.d. '+fmt(x.selesai):''):'',(x.tempat||x.moda)?'Tempat/moda: '+[x.tempat,x.moda].filter(Boolean).join(', '):''].filter(Boolean).join('\n')],
  ['Peserta',[x.pdosen?x.pdosen+' dosen':'',x.pmhs?x.pmhs+' mahasiswa':'',x.pmitra?x.pmitra+' peserta mitra':''].filter(Boolean).join(', ')],['Keterkaitan dengan Kurikulum',[x.mk?'Mata kuliah: '+x.mk:'',x.cpl?'CPL/CPMK yang didukung: '+x.cpl:''].filter(Boolean).join('; ')],['Luaran',i.l.join(', ')],['Pembiayaan',x.biaya],['Jangka Waktu',x.mulai?fmt(x.mulai)+' s.d. '+fmt(x.selesai||x.mulai):''],['Dokumentasi & Pelaporan','Presensi, foto, notulen/laporan diserahkan paling lambat '+(x.batas||14)+' hari setelah kegiatan']];
  return rows.map(([a,b])=>a+'\t'+String(b||'').replace(/\n/g,' / ')).join('\n');
@@ -519,9 +531,10 @@ function openDetail(x){
  ${buktiList(x).map(b=>`<div class="chk">${(x.bukti||{})[b]?'☑':'☐'} ${esc(b)}</div>`).join('')}
  ${x.link&&/^https:\/\//.test(x.link)?`<p><a href="${esc(x.link)}" target="_blank" rel="noopener">Buka folder bukti</a> <span class="hint">${esc(x.link)}</span></p>`:(x.link?`<p class="hint">Tautan: ${esc(x.link)}</p>`:'')}`;
  $('#dF').innerHTML='<button type="button" id="fDocID">Unduh IA terisi (ID)</button><button type="button" id="fDocEN">EN</button><button type="button" id="fCopy">Salin isian IA</button><button type="button" id="fDup">Duplikat</button><span style="flex:1"></span><button type="button" id="fCan">Tutup</button><button type="button" class="pri" id="fEdit">Ubah</button>';
- $('#fCan').onclick=()=>dlg.close();$('#fEdit').onclick=()=>openForm(x);if(!canEdit()){$('#fEdit').remove();$('#fDup').remove()}
+ $('#fCan').onclick=()=>dlg.close();$('#fEdit').onclick=()=>openForm(x);
  $('#fDup').onclick=()=>{const c=JSON.parse(JSON.stringify(x));c.id='k'+Date.now().toString(36);c.nomor='';c.status='rencana';c.bukti={};c.prodi=x.prodi==='S1'&&i.p.includes('S2')?'S2':x.prodi;cur=c;drawForm()};
  $('#fDocID').onclick=()=>dlIA(x,'ID');$('#fDocEN').onclick=()=>dlIA(x,'EN');$('#fCopy').onclick=()=>copy(iaText(x),'Isian IA disalin; tempel ke tabel templat Word');
+ if(!canEdit()){$('#fEdit').remove();$('#fDup').remove()}
  if(!dlg.open)dlg.showModal();
 }
 let DLX=[];
@@ -533,7 +546,7 @@ function listDialog(key){
  else if(t==='bukti'){L=L.sort((p,q)=>prog(p)-prog(q));title='Kelengkapan bukti (terendah dulu)'}
  else title='Semua kegiatan';
  $('#dT').textContent=title+' ('+L.length+')';
- $('#dB').innerHTML=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Kegiatan</th><th>IA</th><th>Prodi</th><th>Tanggal</th><th>Tahap</th><th>Bukti</th><th></th></tr></thead><tbody>${L.sort((p,q)=>(q.mulai||'').localeCompare(p.mulai||'')).map(x=>`<tr><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="hint">${esc(x.mitra||'')}</span>${late(x)?'<br><span class="late">Laporan terlambat sejak '+esc(fmt(due(x)))+'</span>':''}</td><td>IA-${esc(x.ia)}</td><td>${esc(x.prodi)}</td><td style="white-space:nowrap">${esc(fmt(x.mulai))}</td><td>${pill(x.status)}</td><td class="n">${Math.round(prog(x)*100)}%</td><td style="white-space:nowrap"><button type="button" data-ldet="${esc(x.id)}">Detail</button>${canEdit()?` <button type="button" class="pri" data-ledit="${esc(x.id)}">Ubah</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada kegiatan.</div>';
+ $('#dB').innerHTML=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Kegiatan</th><th>IA</th><th>Prodi</th><th>Tanggal</th><th>Tahap</th><th>Bukti</th><th></th></tr></thead><tbody>${(t==='bukti'?L:L.sort((p,q)=>(q.mulai||'').localeCompare(p.mulai||''))).map(x=>`<tr><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="hint">${esc(x.mitra||'')}</span>${late(x)?'<br><span class="late">Laporan terlambat sejak '+esc(fmt(due(x)))+'</span>':''}</td><td>IA-${esc(x.ia)}</td><td>${esc(x.prodi)}</td><td style="white-space:nowrap">${esc(fmt(x.mulai))}</td><td>${pill(x.status)}</td><td class="n">${Math.round(prog(x)*100)}%</td><td style="white-space:nowrap"><button type="button" data-ldet="${esc(x.id)}">Detail</button>${canEdit()?` <button type="button" class="pri" data-ledit="${esc(x.id)}">Ubah</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada kegiatan.</div>';
  $('#dF').innerHTML=(add?`<button type="button" class="pri" id="lAdd">+ Catat kegiatan IA-${esc(add.ia)}${add.pd?' '+esc(add.pd):''}</button>`:'')+'<span style="flex:1"></span><button type="button" id="fCan">Tutup</button>';
  $('#fCan').onclick=()=>dlg.close();
  if(add)$('#lAdd').onclick=()=>{openForm(null,add.ia);if(add.pd&&IAM[add.ia].p.includes(add.pd)){cur.prodi=add.pd;drawForm()}};
@@ -552,17 +565,18 @@ function placePool(){const m=new Map();const put=(l,g,t)=>{l=String(l||'').trim(
 function cityCombo(inp,geo){if(!inp)return;const box=inp.parentNode.querySelector('.cbxl');let opts=[],act=-1,tm=null,seq=0;
  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
  const show=list=>{opts=list;act=-1;inp.setAttribute('aria-expanded',list.length?'true':'false');box.hidden=!list.length;box.innerHTML=list.map((o,i)=>`<div role="option" id="cbo${i}" data-i="${i}" class="cbo"><span>${esc(o.l)}</span><small>${esc(o.t)}${o.g?' · '+o.g[0].toFixed(3)+', '+o.g[1].toFixed(3):''}</small></div>`).join('')};
- const pick=o=>{inp.value=o.l;if(o.g&&geo){geo.value=o.g.join(', ');toast('Geotag diisi dari '+o.t.toLowerCase())}show([])};
+ let LQ='',SQ='';const osmOpt=()=>LQ.length>=3&&SQ!==LQ?[{l:'Cari "'+LQ+'" di OpenStreetMap',t:'Tekan Enter atau klik untuk mencari kota di seluruh dunia',osm:1}]:[];
+ const pick=o=>{if(o.osm){remote(LQ);return}inp.value=o.l;if(geo){if(o.g){geo.value=o.g.join(', ');toast('Geotag diisi dari '+o.t.toLowerCase())}else if(geo.value){geo.value='';toast('Geotag dikosongkan karena lokasi berubah; cari ulang bila perlu')}}show([])};
  const local=q=>{const n=norm(q);const a=placePool().filter(o=>norm(o.l).includes(n));const c=countries().filter(o=>norm(o.l).includes(n)||o.cc.toLowerCase()===n);return a.slice(0,8).concat(c.slice(0,6))};
- const remote=async q=>{const my=++seq;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&accept-language=id&q='+encodeURIComponent(q));const j=await r.json();if(my!==seq)return;const seen=new Set(opts.map(o=>o.l.toLowerCase()));const add=j.map(p=>{const a=p.address||{};const city=a.city||a.town||a.municipality||a.county||a.village||a.state||p.name;const l=[city,a.country].filter(Boolean).join(', ');return{l,g:[+(+p.lat).toFixed(5),+(+p.lon).toFixed(5)],t:'OpenStreetMap'+(a.state&&a.state!==city?' · '+a.state:'')}}).filter(o=>o.l&&!seen.has(o.l.toLowerCase())&&seen.add(o.l.toLowerCase()));if(document.activeElement===inp)show(opts.concat(add).slice(0,16))}catch(e){}};
- inp.addEventListener('input',()=>{const q=inp.value.trim();if(q.length<2){show([]);return}show(local(q));clearTimeout(tm);if(q.length>=3)tm=setTimeout(()=>remote(q),450)});
+ const remote=async q=>{const my=++seq;SQ=q;show(opts.filter(o=>!o.osm).concat([{l:'Mencari di OpenStreetMap…',t:'',osm:0,wait:1}]));try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&accept-language=id&q='+encodeURIComponent(q));const j=await r.json();if(my!==seq)return;const seen=new Set(opts.map(o=>o.l.toLowerCase()));const add=j.map(p=>{const a=p.address||{};const city=a.city||a.town||a.municipality||a.county||a.village||a.state||p.name;const l=[city,a.country].filter(Boolean).join(', ');return{l,g:[+(+p.lat).toFixed(5),+(+p.lon).toFixed(5)],t:'OpenStreetMap'+(a.state&&a.state!==city?' · '+a.state:'')}}).filter(o=>o.l&&!seen.has(o.l.toLowerCase())&&seen.add(o.l.toLowerCase()));show(opts.filter(o=>!o.wait&&!o.osm).concat(add.length?add:[{l:'Tidak ditemukan di OpenStreetMap',t:'Ketik nama kota lain atau isi geotag manual',wait:1}]).slice(0,18))}catch(e){show(opts.filter(o=>!o.wait))}};
+ inp.addEventListener('input',()=>{const q=inp.value.trim();LQ=q;if(q.length<2){show([]);return}show(local(q).concat(osmOpt()))});
  inp.addEventListener('focus',()=>{const q=inp.value.trim();show(q.length>=2?local(q):placePool().slice(0,10))});
- inp.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;box.querySelectorAll('.cbo').forEach((d,i)=>d.classList.toggle('on',i===act));inp.setAttribute('aria-activedescendant','cbo'+act);const el=box.querySelector('.cbo.on');if(el)el.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(opts[act])}else if(e.key==='Escape'){e.stopPropagation();e.preventDefault();show([])}});
- box.addEventListener('mousedown',e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();pick(opts[+d.dataset.i])}});
+ inp.addEventListener('keydown',e=>{if(box.hidden){if(e.key==='Enter'){e.preventDefault();if(LQ.length>=3)remote(LQ)}return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;box.querySelectorAll('.cbo').forEach((d,i)=>d.classList.toggle('on',i===act));inp.setAttribute('aria-activedescendant','cbo'+act);const el=box.querySelector('.cbo.on');if(el)el.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();if(act>=0)pick(opts[act]);else if(LQ.length>=3)remote(LQ)}else if(e.key==='Escape'){e.stopPropagation();e.preventDefault();show([])}});
+ box.addEventListener('mousedown',e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();const o=opts[+d.dataset.i];if(!o.wait)pick(o)}});
  inp.addEventListener('blur',()=>setTimeout(()=>show([]),150));
 }
 
-function confirmBox(msg,yes){$('#dT').textContent='Konfirmasi';$('#dB').innerHTML='<p>'+esc(msg)+'</p>';$('#dF').innerHTML='<button type="button" id="cN">Batal</button><button type="button" class="pri dan" id="cY" style="background:var(--bad);border-color:var(--bad);color:#fff">Ya, hapus</button>';$('#cN').onclick=()=>dlg.close();$('#cY').onclick=yes;if(!dlg.open)dlg.showModal()}
+function confirmBox(msg,yes,yl){$('#dT').textContent='Konfirmasi';$('#dB').innerHTML='<p>'+esc(msg)+'</p>';$('#dF').innerHTML='<button type="button" id="cN">Batal</button><button type="button" class="pri dan" id="cY" style="background:var(--bad);border-color:var(--bad);color:#fff">'+esc(yl||'Ya, hapus')+'</button>';$('#cN').onclick=()=>dlg.close();$('#cY').onclick=yes;if(!dlg.open)dlg.showModal()}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Disalin')}catch(e){toast('Browser menolak menyalin')}}
 
 // Keterkaitan jenis IA dengan elemen IAPS DEPILAR 1.0.
@@ -571,20 +585,20 @@ async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg|
 const MAPIA={
 '01':[['P.1','q2','Kehadiran praktisi mengajar dicatat sebagai daftar keterlibatan praktisi dalam pembelajaran.','P.1.5'],['P.1','x','Praktisi yang direkomendasikan asosiasi profesi dan terlibat berkelanjutan adalah bentuk pelampauan (a).'],['E.1','a2','Praktisi dari biro/industri adalah pihak eksternal yang terlibat dalam implementasi kurikulum.'],['A.2','a3','Implementasi kerja sama lingkup pendidikan.']],
 '02':[['E.1','a2','Narasumber ahli dari luar memperkaya pelaksanaan kurikulum.'],['P.1','q3','Bila narasumber mewakili asosiasi profesi/keilmuan, kegiatan masuk daftar keterlibatan asosiasi dalam pendidikan.'],['A.2','a3','Implementasi kerja sama lingkup pendidikan.']],
-'03':[['E.1','a2','Peninjau eksternal (organisasi profesi, pengguna lulusan, ahli) terlibat dalam desain kurikulum.'],['E.1','a4','Laporan telaah dan tindak lanjutnya menjadi bukti evaluasi kurikulum berkesinambungan.'],['I.3','a2','Kajian kurikulum dan pembelajaran yang melibatkan ahli eksternal.'],['D.2','x','Keterlibatan pemangku kepentingan eksternal untuk memastikan relevansi visi misi.'],['E.1','q0','Rujukan rekomendasi organisasi profesi untuk kesesuaian CPL.','E.4.1a']],
+'03':[['E.1','a2','Peninjau eksternal (organisasi profesi, pengguna lulusan, ahli) terlibat dalam desain kurikulum.'],['E.1','a4','Laporan telaah dan tindak lanjutnya menjadi bukti evaluasi kurikulum berkesinambungan.'],['I.3','a2','Kajian kurikulum dan pembelajaran yang melibatkan ahli eksternal.'],['D.2','x','Keterlibatan pemangku kepentingan eksternal untuk memastikan relevansi visi misi.'],['E.5','q0','Rujukan rekomendasi organisasi profesi untuk kesesuaian CPL (tabel bagian E.4 LED).','E.4.1a']],
 '04':[['E.4','a3','Penilaian capaian pembelajaran yang melibatkan organisasi profesi/arsitek berlisensi.'],['E.4','x','Pelibatan mitra bestari eksternal dalam penilaian mata kuliah yang menunjukkan kompetensi komprehensif (pelampauan b).'],['E.5','a3','Keterlibatan organisasi profesi/industri dalam evaluasi capaian lulusan.']],
-'05':[['E.1','a2','Pengguna lulusan, alumni, organisasi profesi, dan industri terlibat dalam pengembangan kurikulum.'],['E.1','a4','Rumusan FGD menjadi masukan evaluasi kurikulum.'],['E.5','a3','Pengguna lulusan terlibat dalam evaluasi kompetensi lulusan.'],['D.2','x','Keterlibatan aktif pemangku kepentingan eksternal untuk relevansi visi misi.'],['L.4','a4','Rencana tindak lanjut atas masukan pengguna lulusan.'],['E.1','q0','Hasil FGD dapat menjadi rujukan kesesuaian CPL dengan kebutuhan masyarakat.','E.4.1a']],
-'06':[['E.5','x','Karya studio bersama yang dipamerkan kepada publik/organisasi profesi menunjukkan portofolio hasil belajar.'],['E.3','x','Karya mahasiswa yang mendapat penghargaan eksternal (pelampauan d).','E.4.3'],['A.2','a3','Implementasi kerja sama lingkup pendidikan dan kemahasiswaan.'],['A.2','q2','Bila resiprokal, catat dalam daftar kemitraan resiprokal beserta mahasiswa yang terlibat.']],
+'05':[['E.1','a2','Pengguna lulusan, alumni, organisasi profesi, dan industri terlibat dalam pengembangan kurikulum.'],['E.1','a4','Rumusan FGD menjadi masukan evaluasi kurikulum.'],['E.5','a3','Pengguna lulusan terlibat dalam evaluasi kompetensi lulusan.'],['D.2','x','Keterlibatan aktif pemangku kepentingan eksternal untuk relevansi visi misi.'],['L.4','a4','Rencana tindak lanjut atas masukan pengguna lulusan.'],['E.5','q0','Hasil FGD dapat menjadi rujukan kesesuaian CPL dengan kebutuhan masyarakat (tabel bagian E.4 LED).','E.4.1a']],
+'06':[['E.5','x','Karya studio bersama yang dipamerkan kepada publik/organisasi profesi menunjukkan portofolio hasil belajar.'],['E.3','x','Karya mahasiswa yang mendapat penghargaan eksternal (pelampauan d).'],['E.5','q0','Penghargaan eksternal atas karya mahasiswa dicatat pada tabel bagian E.4 LED.','E.4.3'],['A.2','a3','Implementasi kerja sama lingkup pendidikan dan kemahasiswaan.'],['A.2','q2','Bila resiprokal, catat dalam daftar kemitraan resiprokal beserta mahasiswa yang terlibat.']],
 '07':[['A.2','a3','Implementasi kerja sama lingkup pendidikan dan kemahasiswaan.'],['L.4','x','Akses magang dari mitra/pengguna lulusan adalah kontribusi non-finansial pengguna lulusan.']],
 '08':[['E.3','a2','Kuliah lapangan bagian dari pelaksanaan pembelajaran yang tertib sesuai RPS.','E.2.1'],['A.2','a2','Implementasi kegiatan yang melibatkan sumber daya eksternal (pemandu, lokasi mitra).']],
-'09':[['R.1','a3','Bukti pendanaan atau upaya dana eksternal untuk penelitian.'],['R.1','x','Mitra terlibat dalam penyusunan dan implementasi peta jalan penelitian.'],['R.3','q1','Luaran penelitian bersama dihitung dalam rasio publikasi/karya inovatif terhadap DTPS.','R.3.1'],['A.2','a3','Implementasi kerja sama lingkup riset.'],['A.5','q0','Dana kerja sama penelitian dilaporkan pada realisasi pemasukan dana (kelompok F).','A.4a']],
+'09':[['R.1','a3','Bila penelitian memperoleh dana dari mitra/pihak eksternal, menjadi bukti pendanaan atau upaya dana eksternal.'],['R.1','x','Mitra terlibat dalam penyusunan dan implementasi peta jalan penelitian.'],['R.3','q1','Luaran penelitian bersama dihitung dalam rasio publikasi/karya inovatif terhadap DTPS.','R.3.1'],['A.2','a3','Implementasi kerja sama lingkup riset.'],['A.5','q0','Dana kerja sama penelitian dilaporkan pada realisasi pemasukan dana (kelompok F).','A.4a']],
 '10':[['R.3','q1','Publikasi bersama menambah rasio publikasi terhadap DTPS.'],['R.3','q2','Bila melibatkan mahasiswa, masuk rasio publikasi mahasiswa.'],['R.3','q3','Reputasi media dan lingkup publikasi menentukan bobotnya.'],['A.2','a3','Implementasi kerja sama lingkup riset.']],
 '11':[['R.4','a3','Bukti kemitraan dalam pelaksanaan PkM.'],['R.4','x','Mitra masyarakat lokal terlibat dalam penyusunan dan implementasi peta jalan PkM.'],['R.6','q3','Keterlibatan dan kontribusi pihak eksternal menentukan bobot dampak PkM.','R.6.1'],['R.6','a2','Bukti manfaat PkM bagi pemberdayaan masyarakat.'],['A.2','a3','Implementasi kerja sama lingkup pengabdian.'],['A.5','q0','Dana kerja sama PkM dilaporkan pada realisasi pemasukan dana (kelompok G).','A.4a']],
-'12':[['A.2','a4','Kemitraan setara (resiprokal) yang berkelanjutan.'],['A.2','q2','Daftar kemitraan resiprokal dan rincian mahasiswa yang terlibat.'],['A.2','x','Keterlibatan mahasiswa sendiri dan/atau mitra secara konsisten.'],['E.2','q0','Mahasiswa inbound dari luar negeri dicatat pada Tabel Mahasiswa Asing.','E.1.2']],
+'12':[['A.2','a4','Bila pertukarannya resiprokal dan berkelanjutan, menjadi bukti kemitraan setara.'],['A.2','q2','Daftar kemitraan resiprokal dan rincian mahasiswa yang terlibat.'],['A.2','x','Keterlibatan mahasiswa sendiri dan/atau mitra secara konsisten.'],['E.2','q0','Mahasiswa inbound dari luar negeri dicatat pada Tabel Mahasiswa Asing.','E.1.2']],
 '13':[['A.2','a3','Implementasi kerja sama lingkup pendidikan dan riset.'],['I.3','a2','Kajian kurikulum dan pembelajaran yang melibatkan ahli eksternal.']],
 '14':[['A.2','a2','Implementasi kegiatan yang melibatkan sumber daya eksternal dalam pembimbingan.'],['P.1','q2','Bila pembimbing pendamping adalah praktisi, catat sebagai keterlibatan praktisi dalam pembelajaran.']],
 '15':[['P.1','a3','Program pengembangan kompetensi dosen.'],['P.1','a4','Program pengembangan kompetensi tenaga kependidikan.'],['P.1','q1','Sertifikat hasil pelatihan masuk daftar dosen bersertifikat keprofesian/keahlian.'],['P.3','a2','Bukti implementasi kebijakan pengembangan kapasitas.'],['I.3','a2','Dosen/pengelola mengikuti pelatihan eksternal untuk kualitas kurikulum dan pembelajaran.']],
-'16':[['E.3','x','Karya mahasiswa mendapat penghargaan eksternal (pelampauan d).','E.4.3'],['R.3','q4','Bobot penghargaan atas karya mahasiswa.'],['E.5','x','Karya dipamerkan kepada publik dan organisasi profesi.'],['P.1','q0','Dosen sebagai juri dapat dicatat sebagai rekognisi DTPS.','P.1.6']],
+'16':[['E.3','x','Karya mahasiswa mendapat penghargaan eksternal (pelampauan d).'],['E.5','q0','Penghargaan eksternal atas karya mahasiswa dicatat pada tabel bagian E.4 LED.','E.4.3'],['R.3','q4','Bobot penghargaan atas karya mahasiswa.'],['E.5','x','Karya dipamerkan kepada publik dan organisasi profesi.'],['P.1','q0','Dosen sebagai juri dapat dicatat sebagai rekognisi DTPS.','P.1.6']],
 '17':[['L.1','x','Pemanfaatan sarana dan prasarana bersama sebagai pengakuan dari institusi lain.','L.1.2'],['A.2','a3','Implementasi kerja sama lingkup pendidikan dan riset.']],
 '18':[['I.3','a1','Studi tiru atau banding untuk pengembangan SPMI.'],['I.3','a2','Studi tiru atau banding untuk kualitas kurikulum dan pembelajaran.'],['I.2','a4','Rencana tindak lanjut benchmarking sebagai bukti peningkatan standar.'],['E.1','a4','Masukan evaluasi kurikulum.']]
 };
@@ -603,7 +617,7 @@ const PX={S1:{c:'var(--s1)',l:'S1 Sarjana'},S2:{c:'var(--s2)',l:'S2 Magister'}};
 let DJ='S1',DQ='',DKR='';
 // ---- data AIPT 4.1 (server) ----
 let AI={ok:false,msg:'Memuat data AIPT 4.1…',rows:[],borang:{},at:''};
-async function loadAipt(){if(!SV){AI={ok:false,msg:'Data kerja sama AIPT 4.1 hanya tersedia di versi pindotutuko.id/khusus/monitoring-ia.',rows:[],borang:{}};return}
+async function loadAipt(){if(!SV){AI={ok:false,msg:'Data kerja sama AIPT 4.1 hanya tersedia di versi pindotutuko.id/khusus/monitoring-ia.',rows:[],borang:{}};renderDep();renderAna();renderRekap();return}
  try{const r=await fetch(SV.api+'aipt',{credentials:'same-origin'});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||r.status);AI={ok:true,rows:j.rows||[],borang:j.borang||{},at:j.at||'',n:j.total||0,msg:''}}catch(e){AI={ok:false,msg:'Data AIPT 4.1 belum dapat dibaca: '+e.message,rows:[],borang:{}}}
  renderDep();renderAna();renderRekap();renderPeta();fillKjsList();}
 const nn=s=>String(s||'').toLowerCase().replace(/\b(universitas|university|pt|cv|tbk|persero|the|of)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
@@ -633,7 +647,7 @@ function renderDep(){
   <h4>Pelampauan standar (skor 4)</h4><p>${esc(e.x)}</p>${chips('x')}
   ${lks.length?`<h4>Tabel LKPS terkait</h4><div class="chips">${lks.map(l=>LKM[l]?`<button class="lkc" data-lk="${esc(l)}">Tabel ${esc(l)} ${esc(LKM[l].j)}</button>`:'').join('')}</div>`:''}
   ${why.length?`<h4>Uraian: bagaimana kegiatan IA menjadi bukti</h4><ul class="why">${why.map(m=>`<li><b>IA-${m.ia} ${esc(IAM[m.ia].n)}</b> <span class="tag">${esc(refLbl(m.ref))}</span> ${esc(m.why)}</li>`).join('')}</ul>`:'<p class="hint">Belum ada jenis IA yang dikaitkan dengan elemen ini; bukti elemen ini berasal dari dokumen prodi lain.</p>'}
-  ${its.length?`<h4>Kegiatan ${DJ} tercatat</h4><ul class="why">${its.slice(0,8).map(x=>`<li><a href="#kegiatan" data-id="${esc(x.id)}">${esc(x.nama||'(tanpa nama)')}</a> <span class="hint">IA-${esc(x.ia)} · ${esc(fmt(x.mulai))} · ${esc(STM[x.status])}</span></li>`).join('')}</ul>${its.length>8?`<p class="hint">+${its.length-8} kegiatan lain</p>`:''}`:''}
+  ${its.length?`<h4>Kegiatan ${DJ} tercatat</h4><ul class="why">${its.slice(0,8).map(x=>`<li><a href="#" data-id="${esc(x.id)}">${esc(x.nama||'(tanpa nama)')}</a> <span class="hint">IA-${esc(x.ia)} · ${esc(fmt(x.mulai))} · ${esc(STM[x.status])}</span></li>`).join('')}</ul>${its.length>8?`<p class="hint">+${its.length-8} kegiatan lain</p>`:''}`:''}
   </div></details>`}).join(''):'<div class="empty">Tidak ada elemen yang cocok.</div>';
  $('#depNote').textContent='Sumber rumusan: '+DEP.src+'. Bobot ditampilkan untuk '+(DJ==='S2'?'Akademik — Magister':'Akademik — Sarjana')+'. '+(sb?'Skor mandiri diambil dari Simulasi Borang LAM DEPILAR di Portal Akreditasi.':(AI.ok?'Skor mandiri Simulasi Borang '+DJ+' belum diisi di Portal Akreditasi.':''));
 }
@@ -657,7 +671,7 @@ function renderAna(){
  const implN=MI.filter(o=>o.doc||o.keg.length).length;
  const intlImpl=new Set([...MI.filter(o=>(o.doc||o.keg.length)&&o.m.cc&&o.m.cc!=='ID').map(o=>nn(o.m.mitra)),...L.filter(x=>x.lingkup==='Internasional').map(x=>nn(x.mitra))].filter(Boolean)).size;
  const kpi=(v,l,key)=>`<div class="kpi${key?' key':''}"><b>${v}</b><span>${l}</span></div>`;
- let h=`<div class="kpis">${kpi(L.length,'kegiatan ber-IA'+(ts?' TA '+esc(ts):''),1)}${kpi(new Set(L.map(x=>nn(x.mitra)).filter(Boolean)).size,'mitra pada kegiatan IA')}${kpi(AI.ok?K.length:'–','dokumen kerja sama Arsitektur di AIPT 4.1')}${kpi(intlImpl,'mitra internasional terimplementasi (syarat perlu Unggul kriteria A)')}</div>`;
+ let h=`<div class="kpis">${kpi(L.length,'kegiatan ber-IA'+(ts?' TA '+esc(ts):''),1)}${kpi(new Set(L.map(x=>nn(x.mitra)).filter(Boolean)).size,'mitra pada kegiatan IA')}${kpi(AI.ok?K.length:'–','dokumen kerja sama Arsitektur di AIPT 4.1 (semua tahun)')}${kpi(intlImpl,'mitra internasional terimplementasi (syarat perlu Unggul kriteria A; dokumen AIPT semua tahun)')}</div>`;
  // 1 kriteria
  h+=`<section class="card"><h3>Kegiatan IA per kriteria DEPILAR</h3><p class="hint">Satu kegiatan dihitung pada setiap kriteria yang elemennya didukung jenis IA tersebut (lihat tab Borang DEPILAR).</p>${legend(SS)}${gbars(KC.map(c=>({l:c+' · '+DEP.K[c],v:Object.fromEntries(PS.map(p=>[p,L.filter(x=>x.prodi===p&&depKr(x.ia).includes(c)).length]))})),SS)}</section>`;
  // 2 elemen bobot vs bukti
@@ -678,13 +692,13 @@ function renderAna(){
  else{
   const DK=['MoU','MoA/PKS','IA'].map(k=>({k,l:k,c:DOKC[k]}));const PR=pf?[pf,'S1/S2']:['S1','S2','S1/S2'];const prl=p=>p==='S1/S2'?'S1 & S2 (bersama / belum dipisah)':PX[p].l;
   h+=`<section class="card"><h3>Dokumen kerja sama Arsitektur (AIPT 4.1)</h3><p class="hint">Sumber: Peta Jaringan aplikasi Simulasi IAPT 4.1${AI.at?' · data per '+esc(new Date(AI.at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})):''}. Prodi dari kolom unit pelaksana; bila kosong, dokumen dideteksi dari nama mitra/bidang (ditandai *) sehingga belum dipisah S1/S2. ${AI.n?esc(AI.n)+' dokumen kerja sama UNMER di AIPT 4.1; '+esc(K.length)+' tampil pada cakupan ini.':''}</p>${legend(DK)}${sbars(PR.map(p=>({l:prl(p),v:Object.fromEntries(DK.map(d=>[d.k,K.filter(r=>r.prodi===p&&r.dok===d.k).length]))})),DK)}
-  <div class="grid3"><div><h4>Masa berlaku</h4>${gbars([{l:'Aktif',v:{n:K.filter(kjsAktif).length}},{l:'Kedaluwarsa',v:{n:K.filter(r=>!kjsAktif(r)).length}},{l:'Tanpa tanggal akhir',v:{n:K.filter(r=>!r.akhir).length}}],[{k:'n',c:'var(--acc)',l:'Dokumen'}])}</div>
+  <div class="grid3"><div><h4>Masa berlaku</h4>${gbars([{l:'Aktif (berlaku s.d. ≥ hari ini)',v:{n:K.filter(r=>r.akhir&&r.akhir>=today()).length}},{l:'Kedaluwarsa',v:{n:K.filter(r=>r.akhir&&r.akhir<today()).length}},{l:'Tanpa tanggal akhir',v:{n:K.filter(r=>!r.akhir).length}}],[{k:'n',c:'var(--acc)',l:'Dokumen'}])}</div>
   <div><h4>Dalam dan luar negeri</h4>${gbars([{l:'Dalam negeri',v:{n:K.filter(r=>!r.cc||r.cc==='ID').length}},{l:'Luar negeri',v:{n:K.filter(r=>r.cc&&r.cc!=='ID').length}}],[{k:'n',c:'var(--acc)',l:'Dokumen'}])}</div>
   <div><h4>Jenis mitra</h4>${gbars([...new Set(K.map(r=>r.jenis||'Lainnya'))].map(j=>({l:j,v:{n:K.filter(r=>(r.jenis||'Lainnya')===j).length}})).sort((a,b)=>b.v.n-a.v.n),[{k:'n',c:'var(--acc)',l:'Dokumen'}])}</div></div>
   <h4>Tahun mulai kerja sama</h4>${(()=>{const ys=[...new Set(K.map(r=>String(r.tgl||'').slice(0,4)).filter(Boolean))].sort();return ys.length?legend(DK)+cols(ys.map(y=>({l:y,v:Object.fromEntries(DK.map(d=>[d.k,K.filter(r=>String(r.tgl||'').startsWith(y)&&r.dok===d.k).length]))})),DK):'<p class="hint">Tanggal mulai belum tercatat.</p>'})()}</section>`;
   h+=`<section class="card"><h3>Implementasi MoU dan MoA</h3><p class="hint">Mitra dihitung terimplementasi bila memiliki MoA/PKS atau IA di AIPT 4.1, atau memiliki kegiatan ber-IA di aplikasi ini (dicocokkan dari nama mitra atau pilihan dokumen pada formulir kegiatan).</p>
   ${gbars([{l:'Mitra dengan dokumen kerja sama',v:{n:MI.length}},{l:'Mitra ber-MoU',v:{n:mouM.length}},{l:'Terimplementasi (dokumen atau kegiatan)',v:{n:implN}},{l:'Memiliki kegiatan IA tercatat',v:{n:MI.filter(o=>o.keg.length).length}},{l:'MoU belum terimplementasi',v:{n:mouM.filter(o=>!o.doc&&!o.keg.length).length}}],[{k:'n',c:'var(--acc)',l:'Mitra'}])}
-  <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Mitra</th><th>Prodi</th><th>Dokumen (AIPT)</th><th>Berlaku s.d.</th><th>Kegiatan IA</th><th>Status</th></tr></thead><tbody>${MI.sort((a,b)=>(a.doc||a.keg.length?1:0)-(b.doc||b.keg.length?1:0)||a.m.mitra.localeCompare(b.m.mitra)).map(o=>{const ds=K.filter(r=>sameMitra(r.mitra,o.m.mitra));const ak=ds.map(r=>r.akhir).filter(Boolean).sort().pop();return`<tr><td><b>${esc(o.m.mitra)}</b>${o.m.est?'*':''}${o.m.lvl==='bidang'?' <span class="tag">bidang teknik</span>':''}<br><span class="hint">${esc([o.m.kota,o.m.negara].filter(Boolean).join(', '))}</span></td><td>${esc([...new Set(ds.map(r=>r.prodi))].join(', '))}</td><td>${esc([...new Set(ds.map(r=>r.dok))].join(', '))}</td><td style="white-space:nowrap">${ak?esc(fmt(ak))+(ak<today()?' <span class="late">lewat</span>':''):'–'}</td><td>${o.keg.length?o.keg.slice(0,3).map(x=>`<a href="#kegiatan" data-id="${esc(x.id)}">IA-${esc(x.ia)}</a>`).join(', ')+(o.keg.length>3?' +'+(o.keg.length-3):''):'–'}</td><td>${o.doc||o.keg.length?'<span class="pill s-selesai">Terimplementasi</span>':'<span class="pill s-rencana">Belum ada implementasi</span>'}</td></tr>`}).join('')}</tbody></table></div></section>`;
+  <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Mitra</th><th>Prodi</th><th>Dokumen (AIPT)</th><th>Berlaku s.d.</th><th>Kegiatan IA</th><th>Status</th></tr></thead><tbody>${MI.sort((a,b)=>(a.doc||a.keg.length?1:0)-(b.doc||b.keg.length?1:0)||a.m.mitra.localeCompare(b.m.mitra)).map(o=>{const ds=K.filter(r=>sameMitra(r.mitra,o.m.mitra));const ak=ds.map(r=>r.akhir).filter(Boolean).sort().pop();return`<tr><td><b>${esc(o.m.mitra)}</b>${o.m.est?'*':''}${o.m.lvl==='bidang'?' <span class="tag">bidang teknik</span>':''}<br><span class="hint">${esc([o.m.kota,o.m.negara].filter(Boolean).join(', '))}</span></td><td>${esc([...new Set(ds.map(r=>r.prodi))].join(', '))}</td><td>${esc([...new Set(ds.map(r=>r.dok))].join(', '))}</td><td style="white-space:nowrap">${ak?esc(fmt(ak))+(ak<today()?' <span class="late">lewat</span>':''):'–'}</td><td>${o.keg.length?o.keg.slice(0,3).map(x=>`<a href="#" data-id="${esc(x.id)}">IA-${esc(x.ia)}</a>`).join(', ')+(o.keg.length>3?' +'+(o.keg.length-3):''):'–'}</td><td>${o.doc||o.keg.length?'<span class="pill s-selesai">Terimplementasi</span>':'<span class="pill s-rencana">Belum ada implementasi</span>'}</td></tr>`}).join('')}</tbody></table></div></section>`;
  }
  box.innerHTML=h;
 }
@@ -699,25 +713,25 @@ let RK={ts:'',pd:''};
 function rkRows(){
  const ts=RK.ts||ta(today()),pd=RK.pd,W=[taShift(ts,-2),taShift(ts,-1),ts],lab=['TS-2','TS-1','TS'];
  const L=t=>S.items.filter(x=>ta(x.mulai)===t&&(!pd||x.prodi===pd));
- const K=(AI.rows||[]).filter(r=>!pd||r.prodi===pd||r.prodi==='S1/S2');
- const R=[];const add=(g,l,f)=>R.push({g,l,v:W.map(f)});
+ const K=(AI.rows||[]).filter(r=>r.lvl!=='bidang'&&(!pd||r.prodi===pd||r.prodi==='S1/S2'));
+ const R=[];const add=(g,l,f,ns)=>R.push({g,l,v:W.map(f),ns:!!ns});
  add('Kegiatan','Jumlah kegiatan ber-IA',t=>L(t).length);
  add('Kegiatan','Kegiatan selesai & bukti lengkap',t=>L(t).filter(x=>x.status==='selesai'&&prog(x)===1).length);
- add('Kegiatan','Mitra unik pada kegiatan IA',t=>new Set(L(t).map(x=>nn(x.mitra)).filter(Boolean)).size);
- add('Kegiatan','Rerata kelengkapan bukti (%)',t=>{const a=L(t);return a.length?Math.round(a.reduce((s,x)=>s+prog(x),0)/a.length*100):0});
+ add('Kegiatan','Mitra unik pada kegiatan IA',t=>new Set(L(t).map(x=>nn(x.mitra)).filter(Boolean)).size,1);
+ add('Kegiatan','Rerata kelengkapan bukti (%)',t=>{const a=L(t);return a.length?Math.round(a.reduce((s,x)=>s+prog(x),0)/a.length*100):0},1);
  KC.forEach(c=>add('Kriteria DEPILAR',c+' · '+DEP.K[c],t=>L(t).filter(x=>depKr(x.ia).includes(c)).length));
  ['Lokal/wilayah','Nasional','Internasional'].forEach(g=>add('Lingkup mitra kegiatan',g,t=>L(t).filter(x=>x.lingkup===g).length));
  if(AI.ok){['MoU','MoA/PKS','IA'].forEach(d=>add('Kerja sama Arsitektur (AIPT 4.1)',d+' ditandatangani',t=>K.filter(r=>r.dok===d&&r.tgl&&ta(r.tgl)===t).length));
-  add('Kerja sama Arsitektur (AIPT 4.1)','Dokumen aktif selama TA',t=>K.filter(r=>kjsAktifTA(r,t)).length);
-  add('Kerja sama Arsitektur (AIPT 4.1)','Mitra luar negeri aktif',t=>new Set(K.filter(r=>kjsAktifTA(r,t)&&r.cc&&r.cc!=='ID').map(r=>nn(r.mitra))).size);}
+  add('Kerja sama Arsitektur (AIPT 4.1)','Dokumen aktif selama TA',t=>K.filter(r=>kjsAktifTA(r,t)).length,1);
+  add('Kerja sama Arsitektur (AIPT 4.1)','Mitra luar negeri aktif',t=>new Set(K.filter(r=>kjsAktifTA(r,t)&&r.cc&&r.cc!=='ID').map(r=>nn(r.mitra))).size,1);}
  return{ts,W,lab,R,L,K};
 }
 function renderRekap(){
- const sel=$('#rTS');if(!sel)return;const opts=taOptions();if(!RK.ts){const D=tsList(),cur=ta(today());RK.ts=D.includes(cur)?cur:(D[0]||cur)}
+ const sel=$('#rTS');if(!sel)return;const opts=taOptions();if(!RK.ts&&LOADED){const D=tsList(),cur=ta(today());RK.ts=D.includes(cur)?cur:(D[0]||cur)}
  sel.innerHTML=opts.map(t=>`<option${t===RK.ts?' selected':''}>${esc(t)}</option>`).join('');$('#rPD').value=RK.pd;
  const {ts,W,lab,R,L,K}=rkRows();const pd=RK.pd,PS=pd?[pd]:['S1','S2'],SS=PS.map(p=>({k:p,c:PX[p].c,l:PX[p].l}));
  $('#rWin').textContent=`TS = ${ts} · TS-1 = ${W[1]} · TS-2 = ${W[0]} (tahun akademik 1 Agustus – 31 Juli)`;
- let g='';$('#rTbl').innerHTML=`<thead><tr><th>Indikator</th>${lab.map((l,i)=>`<th class="n">${l}<br><span class="hint">${esc(W[i])}</span></th>`).join('')}<th class="n">Jumlah</th></tr></thead><tbody>`+R.map(r=>{const head=r.g!==g?(g=r.g,`<tr class="grp"><td colspan="5">${esc(r.g)}</td></tr>`):'';const pct=/\(%\)/.test(r.l);const tot=pct?'–':r.v.reduce((a,b)=>a+b,0);const tr=r.v[2]-r.v[1];return head+`<tr><td>${esc(r.l)}</td>${r.v.map((v,i)=>`<td class="n">${v}${i===2&&!pct&&(r.v[1]||v)?` <span class="${tr>0?'up':tr<0?'dn':'hint'}">${tr>0?'▲':tr<0?'▼':'='}</span>`:''}</td>`).join('')}<td class="n"><b>${tot}</b></td></tr>`}).join('')+'</tbody>';
+ let g='';$('#rTbl').innerHTML=`<thead><tr><th>Indikator</th>${lab.map((l,i)=>`<th class="n">${l}<br><span class="hint">${esc(W[i])}</span></th>`).join('')}<th class="n">Jumlah</th></tr></thead><tbody>`+R.map(r=>{const head=r.g!==g?(g=r.g,`<tr class="grp"><td colspan="5">${esc(r.g)}</td></tr>`):'';const pct=/\(%\)/.test(r.l);const tot=r.ns?'–':r.v.reduce((a,b)=>a+b,0);const tr=r.v[2]-r.v[1];return head+`<tr><td>${esc(r.l)}</td>${r.v.map((v,i)=>`<td class="n">${v}${i===2&&!pct&&(r.v[1]||v)?` <span class="${tr>0?'up':tr<0?'dn':'hint'}">${tr>0?'▲':tr<0?'▼':'='}</span>`:''}</td>`).join('')}<td class="n"><b>${tot}</b></td></tr>`}).join('')+'</tbody>';
  // grafik
  const all=[...new Set(taOptions())].sort();const used=all.filter(t=>S.items.some(x=>ta(x.mulai)===t)||t>=W[0]&&t<=ts);
  const SEQ=['light-dark(#e9b9a0,#7a3d22)','light-dark(#cf7f58,#b45a35)','var(--acc)'];const TSS=W.map((t,i)=>({k:t,c:SEQ[i],l:lab[i]+' '+t}));
@@ -729,15 +743,15 @@ function renderRekap(){
  else h+=`<section class="card"><h3>Kerja sama Arsitektur (AIPT 4.1) per tahun</h3><div class="empty">${esc(AI.msg)}</div></section>`;
  $('#rCharts').innerHTML=h;
 }
-function rekapCSV(){const {W,lab,R}=rkRows();const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return'﻿'+[['Kelompok','Indikator',...lab.map((l,i)=>l+' '+W[i])].map(q).join(';'),...R.map(r=>[r.g,r.l,...r.v].map(q).join(';'))].join('\r\n')}
+function rekapCSV(){const {W,lab,R}=rkRows();const q=v=>{let t=String(v);if(/^[=+\-@]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};return'﻿'+[['Kelompok','Indikator',...lab.map((l,i)=>l+' '+W[i]),'Jumlah'].map(q).join(';'),...R.map(r=>[r.g,r.l,...r.v,r.ns?'':r.v.reduce((a,b)=>a+b,0)].map(q).join(';'))].join('\r\n')}
 // ---------- Peta geotag ----------
 let MAP=null,MLY=null,PF={ts:'',pd:'',keg:true,doc:true};
 function geoOf(x){if(x.lat&&x.lon)return[+x.lat,+x.lon];const r=(AI.rows||[]).find(z=>(x.kjs&&z.id===x.kjs)||sameMitra(z.mitra,x.mitra));return r&&r.lat&&r.lon?[+r.lat,+r.lon]:null}
-function loadLeaflet(){return new Promise((ok,no)=>{if(window.L&&window.L.map)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=()=>no(new Error('Leaflet gagal dimuat'));document.head.appendChild(s)})}
+let LFP=null;function loadLeaflet(){if(LFP)return LFP;LFP=new Promise((ok,no)=>{if(window.L&&window.L.map)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=()=>no(new Error('Leaflet gagal dimuat'));document.head.appendChild(s)});LFP.catch(()=>{LFP=null});return LFP}
 function renderPeta(){
  const box=$('#mapBox');if(!box||!$('#p-peta').classList.contains('on'))return;
  const opts=taOptions();$('#pTS').innerHTML='<option value="">Semua tahun</option>'+opts.map(t=>`<option${t===PF.ts?' selected':''}>${esc(t)}</option>`).join('');
- const K=(AI.rows||[]).filter(r=>(!PF.pd||r.prodi===PF.pd||r.prodi==='S1/S2')&&r.lat&&r.lon&&(!PF.ts||kjsAktifTA(r,PF.ts)));
+ const K=(AI.rows||[]).filter(r=>r.lvl!=='bidang'&&(!PF.pd||r.prodi===PF.pd||r.prodi==='S1/S2')&&r.lat&&r.lon&&(!PF.ts||kjsAktifTA(r,PF.ts)));
  const LI=S.items.filter(x=>(!PF.pd||x.prodi===PF.pd)&&(!PF.ts||ta(x.mulai)===PF.ts));const Lg=LI.map(x=>({x,g:geoOf(x)})),noG=Lg.filter(o=>!o.g);
  // kelompok per lokasi
  const G=new Map();const key=g=>g[0].toFixed(3)+','+g[1].toFixed(3);
@@ -747,12 +761,12 @@ function renderPeta(){
  const dn=pts.filter(p=>[...p.keg.map(x=>x.lingkup!=='Internasional'),...p.doc.map(r=>!r.cc||r.cc==='ID')].some(Boolean)).length;
  $('#mapSum').innerHTML=`<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="kpi key"><b>${pts.length}</b><span>lokasi mitra di peta</span></div><div class="kpi"><b>${Lg.length-noG.length}/${Lg.length}</b><span>kegiatan IA bergeotag</span></div><div class="kpi"><b>${K.length}</b><span>dokumen AIPT bergeotag${PF.ts?' (aktif '+esc(PF.ts)+')':''}</span></div><div class="kpi"><b>${pts.length-dn}</b><span>lokasi luar negeri</span></div></div>`;
  $('#mapList').innerHTML=pts.length?`<table class="stack"><thead><tr><th>Lokasi / mitra</th><th class="n">Kegiatan</th><th class="n">Dokumen</th></tr></thead><tbody>${pts.sort((a,b)=>(b.keg.length+b.doc.length)-(a.keg.length+a.doc.length)).map((p,i)=>`<tr data-pt="${i}" style="cursor:pointer"><td><b>${esc((p.keg[0]&&p.keg[0].mitra)||(p.doc[0]&&p.doc[0].mitra)||'')}</b><br><span class="hint">${esc((p.doc[0]&&[p.doc[0].kota,p.doc[0].negara].filter(Boolean).join(', '))||(p.keg[0]&&p.keg[0].negara)||'')}</span></td><td class="n">${p.keg.length}</td><td class="n">${p.doc.length}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Belum ada titik.</div>';
- $('#mapNo').innerHTML=noG.length?`<b>${noG.length} kegiatan belum bergeotag:</b> ${noG.slice(0,12).map(o=>`<a href="#peta" data-id="${esc(o.x.id)}">${esc(o.x.nama||o.x.mitra||'(tanpa nama)')}</a>`).join(', ')}${noG.length>12?' …':''}${canEdit()?' <button id="geoAll" type="button">Cari koordinat otomatis</button>':''}`:'';
+ $('#mapNo').innerHTML=noG.length?`<b>${noG.length} kegiatan belum bergeotag:</b> ${noG.slice(0,12).map(o=>`<a href="#" data-id="${esc(o.x.id)}">${esc(o.x.nama||o.x.mitra||'(tanpa nama)')}</a>`).join(', ')}${noG.length>12?' …':''}${canEdit()?' <button id="geoAll" type="button">Cari koordinat otomatis</button>':''}`:'';
  if($('#geoAll'))$('#geoAll').onclick=()=>geoBulk(noG.map(o=>o.x));
  loadLeaflet().then(()=>{
   if(!MAP){MAP=window.L.map(box,{scrollWheelZoom:true,touchZoom:true,zoomSnap:0.25,zoomDelta:0.5,wheelPxPerZoomLevel:90,wheelDebounceTime:20,tap:false}).setView([-2.5,118],4);window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);MLY=window.L.layerGroup().addTo(MAP)}
   MLY.clearLayers();const cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim()||'#b5532a';
-  const ms=pts.map(p=>{const pr=[...new Set(p.keg.map(x=>x.prodi))];const c=p.keg.length?(pr.length===1?col(pr[0]==='S2'?'--s2':'--s1'):col('--acc')):col('--d1');const n=p.keg.length+p.doc.length;
+  const ms=pts.map(p=>{const pr=[...new Set(p.keg.map(x=>x.prodi))];const c=p.keg.length?(pr.length===1?col(pr[0]==='S2'?'--s2':'--s1'):col('--both')):col('--d1');const n=p.keg.length+p.doc.length;
    const m=window.L.circleMarker(p.g,{radius:Math.min(18,6+Math.sqrt(n)*3),color:'#fff',weight:2,fillColor:c,fillOpacity:p.keg.length?.9:.55,dashArray:p.keg.length?null:'3'});
    const t=document.createElement('div');t.style.maxWidth='280px';const h=document.createElement('b');h.textContent=(p.keg[0]&&p.keg[0].mitra)||(p.doc[0]&&p.doc[0].mitra)||'';t.appendChild(h);
    p.keg.forEach(x=>{const d=document.createElement('div');d.style.fontSize='12px';d.textContent='IA-'+x.ia+' · '+x.prodi+' · '+(x.nama||'')+' ('+fmt(x.mulai)+')';t.appendChild(d)});
@@ -764,7 +778,7 @@ function renderPeta(){
  }).catch(e=>{box.innerHTML=`<div class="empty">${esc(SV?e.message:'Peta interaktif tersedia di versi pindotutuko.id/khusus/monitoring-ia.')}</div>`});
 }
 async function geocode(q){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();return j[0]?[+(+j[0].lat).toFixed(5),+(+j[0].lon).toFixed(5)]:null}catch(e){return null}}
-async function geoBulk(list){const done={};for(const x of list){const q=[x.mitra,x.negara].filter(Boolean).join(', ');if(!q)continue;toast('Mencari: '+q);const g=await geocode(q);if(g)done[x.id]=g;await new Promise(r=>setTimeout(r,1100))}
+async function geoBulk(list){const done={};list=list.filter(x=>x.negara);if(!list.length){toast('Isi dulu "Kota, negara mitra" pada kegiatan agar koordinat dapat dicari');return}for(const x of list){const q=[x.mitra,x.negara].filter(Boolean).join(', ');toast('Mencari: '+q);const g=await geocode(q);if(g)done[x.id]=g;await new Promise(r=>setTimeout(r,1100))}
  const n=Object.keys(done).length;if(!n){toast('Koordinat tidak ditemukan; isi manual di formulir kegiatan');return}
  await commit(T=>{T.items.forEach(x=>{if(done[x.id]){x.lat=done[x.id][0];x.lon=done[x.id][1]}})},n+' kegiatan diberi koordinat');renderPeta()}
 
@@ -832,12 +846,12 @@ async function fillDocx(x,lang){
  if(x.rujuk)fill(0,[x.rujuk]);
  if(x.nama)fill(1,[x.nama]);
  const L=en?{d:'Date',v:'Venue/mode',to:'to'}:{d:'Hari/tanggal',v:'Tempat/moda',to:'s.d.'};
- const rl=i.r.map(([k,l])=>r[k]?(en?EN_R[x.ia+'.'+k]||l:l)+': '+(/^\d{4}-\d\d-\d\d$/.test(r[k])?fmtL(r[k],en):r[k]):'').filter(Boolean);
+ const anyR=i.r.some(([k])=>r[k]);const rl=i.r.map(([k,l])=>(r[k]||anyR||x.mulai||x.tempat||x.moda)?(en?EN_R[x.ia+'.'+k]||l:l)+': '+(r[k]?(/^\d{4}-\d\d-\d\d$/.test(r[k])?fmtL(r[k],en):r[k]):'[...]'):'').filter(Boolean);
  if(x.mulai)rl.push(L.d+': '+fmtL(x.mulai,en)+(x.selesai&&x.selesai!==x.mulai?' '+L.to+' '+fmtL(x.selesai,en):''));
  if(x.tempat||x.moda)rl.push(L.v+': '+[x.tempat,en?({Luring:'On-site',Daring:'Online',Hibrida:'Hybrid'}[x.moda]||x.moda):x.moda].filter(Boolean).join(', '));
  if(rl.length)fill(5,rl);
  const tot=(+x.pdosen||0)+(+x.pmhs||0)+(+x.pmitra||0);
- if(tot)fill(6,[en?[x.pdosen&&x.pdosen+' lecturers',x.pmhs&&x.pmhs+' students',x.pmitra&&x.pmitra+' partner participants'].filter(Boolean).join(', ')+'; total: '+tot:[x.pdosen&&x.pdosen+' dosen',x.pmhs&&x.pmhs+' mahasiswa',x.pmitra&&x.pmitra+' peserta dari mitra'].filter(Boolean).join(', ')+'; jumlah: '+tot+' orang']);
+ if(tot)fill(6,[en?[x.pdosen&&x.pdosen+(+x.pdosen===1?' lecturer':' lecturers'),x.pmhs&&x.pmhs+(+x.pmhs===1?' student':' students'),x.pmitra&&x.pmitra+(+x.pmitra===1?' partner participant':' partner participants')].filter(Boolean).join(', ')+'; total: '+tot:[x.pdosen&&x.pdosen+' dosen',x.pmhs&&x.pmhs+' mahasiswa',x.pmitra&&x.pmitra+' peserta dari mitra'].filter(Boolean).join(', ')+'; jumlah: '+tot+' orang']);
  if(x.mk||x.cpl)fill(7,[(en?'Course(s): ':'Mata kuliah: ')+(x.mk||'[...]')+(en?'; Learning outcomes supported: ':'; CPL/CPMK yang didukung: ')+(x.cpl||'[...]')]);
  if(x.manfU||x.manfM)fill(9,[(en?'For UNMER: ':'Bagi UNMER: ')+(x.manfU||'[...]'),(en?'For the Partner: ':'Bagi Mitra: ')+(x.manfM||'[...]')]);
  if(x.tjU||x.tjM)fill(10,['UNMER: '+(x.tjU||'[...]'),(en?'Partner: ':'Mitra: ')+(x.tjM||'[...]')]);
@@ -870,7 +884,7 @@ function renderTpl(){
 // ---------- export ----------
 function csv(){
  const H=['Nomor IA','Jenis IA','Nama jenis','Prodi','Nama kegiatan','Tahun akademik','Semester','Mulai','Selesai','Mitra','Unit mitra','Kota/negara','Lingkup','Rujukan perjanjian','PIC','Mata kuliah','CPL/CPMK','Peserta dosen','Peserta mahasiswa','Peserta mitra','Tahap','Kelengkapan bukti (%)','Bukti belum ada','Laporan terlambat','Elemen DEPILAR','Rincian','Tautan bukti','Catatan'];
- const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const q=v=>{let t=String(v??'');if(/^[=+\-@]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};
  const rows=S.items.map(x=>{const i=IAM[x.ia];return[x.nomor||nomor(x),'IA-'+x.ia,i.n,x.prodi,x.nama,ta(x.mulai),sem(x.mulai),x.mulai,x.selesai,x.mitra,x.unitm,x.negara,x.lingkup,x.rujuk,x.pic,x.mk,x.cpl,x.pdosen,x.pmhs,x.pmitra,STM[x.status],Math.round(prog(x)*100),buktiList(x).filter(b=>!(x.bukti||{})[b]).join('; '),late(x)?'Ya':'',depOf(x.ia).concat(depOf(x.ia).includes('A.2')?[]:['A.2']).join('; '),i.r.map(([k,l])=>(x.rinci||{})[k]?l+': '+x.rinci[k]:'').filter(Boolean).join(' | '),x.link,x.cat]});
  return'﻿'+[H,...rows].map(r=>r.map(q).join(';')).join('\r\n');
 }
@@ -886,7 +900,8 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;$
 const go=()=>{const t=location.hash.slice(1);const b=$(`#tabs button[data-t="${t}"]`);if(b)b.click()};window.addEventListener('hashchange',go);
 $('#bAdd').onclick=()=>openForm();
 $('#dX').onclick=()=>dlg.close();
-document.addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r&&!dlg.contains(r)){const x=S.items.find(y=>y.id===r.dataset.id);if(x)openDetail(x)}const n=e.target.closest('[data-new]');if(n)openForm(null,n.dataset.new);const tp=e.target.closest('[data-tpl]');if(tp)dlTpl(tp.dataset.tpl);
+dlg.addEventListener('cancel',e=>{if($('#fSave')){e.preventDefault();toast('Formulir belum disimpan — klik Simpan atau Batal')}});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r&&!dlg.contains(r)){if(r.tagName==='A')e.preventDefault();const x=S.items.find(y=>y.id===r.dataset.id);if(x)openDetail(x)}const n=e.target.closest('[data-new]');if(n)openForm(null,n.dataset.new);const tp=e.target.closest('[data-tpl]');if(tp)dlTpl(tp.dataset.tpl);
  const dl=e.target.closest('[data-dl]');if(dl&&!dlg.contains(dl)){listDialog(dl.dataset.dl);return}
  const kr=e.target.closest('[data-kr]');if(kr){DKR=kr.dataset.kr;renderDep()}
  const dj=e.target.closest('[data-dj]');if(dj){DJ=dj.dataset.dj;$$('[data-dj]').forEach(b=>b.classList.toggle('on',b===dj));renderDep()}
@@ -901,7 +916,7 @@ $('#bSet').onclick=()=>{const v={k1:$('#sK1').value.trim(),k2:$('#sK2').value.tr
 $('#bCSV').onclick=()=>download('monitoring-IA-arsitektur-'+stamp()+'.csv',csv(),'text/csv;charset=utf-8');
 $('#bCSVc').onclick=()=>copy(csv().slice(1),'CSV disalin');
 $('#bJSON').onclick=()=>download('cadangan-monitoring-IA-'+stamp()+'.json',JSON.stringify({...S,meta:{app:'Monitoring IA LAM DEPILAR Arsitektur UNMER',dibuat_oleh:'Pindo Tutuko',diekspor:new Date().toISOString()}},null,1),'application/json');
-$('#fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;const n=norm(d);commit(T=>{T.settings=n.settings;T.items=n.items},'Data dipulihkan: '+n.items.length+' kegiatan').then(renderSet)}catch(_){toast('Berkas JSON tidak valid')}e.target.value=''};
+$('#fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0}catch(_){toast('Berkas JSON tidak valid');return}const n=norm(d),drop=NORMDROP;confirmBox('Pulihkan '+n.items.length+' kegiatan dari "'+f.name+'"? Seluruh data saat ini ('+S.items.length+' kegiatan) akan diganti'+(SV?' untuk semua pengguna':'')+'.'+(drop?' '+drop+' baris tidak dikenali dan dilewati.':'')+' Tindakan ini tidak dapat dibatalkan.',()=>{dlg.close();commit(T=>{T.settings=n.settings;T.items=n.items},'Data dipulihkan: '+n.items.length+' kegiatan').then(renderSet)},'Ya, pulihkan')};
 $('#bWipe').onclick=()=>confirmBox('Kosongkan semua '+S.items.length+' kegiatan? Unduh cadangan JSON dulu bila perlu. Tindakan ini tidak dapat dibatalkan.',()=>{dlg.close();commit(T=>{T.items=[]},'Data dikosongkan')});
 
 if(SV){const n=$('#srvnav');n.style.display='flex';n.innerHTML=`<a class="btn" href="${esc(SV.home)}">↩ Aplikasi Khusus</a><a class="btn" href="${esc(SV.site)}">Beranda pindotutuko.id</a><span class="hint">${esc(SV.user)}</span><a class="btn" href="${esc(SV.logout)}">Keluar</a>`;if(!canEdit()){['#bAdd','#bSet','#bWipe','label[for=fImp]'].forEach(q=>{const e=$(q);if(e)e.style.display='none'})}}
