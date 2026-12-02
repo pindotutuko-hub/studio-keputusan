@@ -141,6 +141,7 @@ button.tag{border:0;min-height:28px;padding:3px 8px;cursor:pointer}
 .up{color:var(--ok);font-size:11px}.dn{color:var(--bad);font-size:11px}.hm td{min-width:70px}
 @media(max-width:900px){.mapwrap{grid-template-columns:minmax(0,1fr)}#mapBox{height:380px}}
 button.kpi.kb{text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:0}button.kpi.kb:hover{border-color:var(--acc)}td.cl{cursor:pointer}td.cl:hover{outline:2px solid var(--acc2);outline-offset:-2px}button.lnk{all:unset;cursor:pointer;color:inherit}button.lnk:hover{color:var(--acc2);text-decoration:underline}button.lnk:focus-visible{outline:3px solid var(--y)}.stgr:hover{background:var(--soft)}
+.cbx{position:relative}.cbxl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;max-height:300px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}.cbo{display:flex;flex-direction:column;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.cbo small{color:var(--mut);font-size:12px}.cbo:hover,.cbo.on{background:var(--soft)}
 table.er tr.pri td{background:light-dark(#fbeee6,#3a261c)}
 @media(max-width:900px){.learn,.grid3{grid-template-columns:minmax(0,1fr)}.el>summary{grid-template-columns:auto minmax(0,1fr);}.el>summary .eb,.el>summary .ec{grid-column:2}}
 
@@ -454,7 +455,7 @@ function drawForm(){
  ${fld('f_rujuk','Rujukan perjanjian (MoU/MoA/PKS, nomor & tanggal)',x.rujuk)}
  ${fld('f_mitra','Institusi mitra',x.mitra,'text','',i.m.split(',')[0])}
  ${fld('f_unitm','Unit mitra',x.unitm)}
- ${fld('f_negara','Kota, negara mitra',x.negara)}
+ <div><label for="f_negara">Kota, negara mitra <span class="hint">(ketik untuk mencari)</span></label><div class="cbx"><input id="f_negara" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cbxList" autocomplete="off" value="${esc(x.negara||'')}" placeholder="mis. Malang, Indonesia"><div class="cbxl" id="cbxList" role="listbox" hidden></div></div></div>
  <div><label for="f_geo">Geotag mitra (lintang, bujur)</label><div style="display:flex;gap:6px"><input id="f_geo" value="${x.lat&&x.lon?esc(x.lat+', '+x.lon):''}" placeholder="-7.9666, 112.6326"><button type="button" id="f_geoBtn" title="Cari dari nama mitra dan kota">Cari</button></div></div>
  ${fld('f_lingkup','Lingkup mitra','' + (x.lingkup||''),'sel','Lokal/wilayah|Nasional|Internasional')}
  ${fld('f_pic','PIC / penanggung jawab prodi',x.pic)}
@@ -487,6 +488,7 @@ function drawForm(){
  $('#dF').innerHTML=(ex?'<button type="button" class="dan" id="fDel">Hapus</button><span style="flex:1"></span>':'')+'<button type="button" id="fCan">Batal</button><button type="button" class="pri" id="fSave">Simpan</button>';
  $('#f_ia').onchange=()=>{grab();const k=$('#f_ia').value,j=IAM[k];if(!cur.nama||cur.nama===IAM[cur.ia].t)cur.nama=j.t;cur.ia=k;if(!j.p.includes(cur.prodi))cur.prodi=j.p[0];drawForm()};
  $('#f_prodi').onchange=()=>{grab();drawForm()};
+ cityCombo($('#f_negara'),$('#f_geo'));
  $('#f_geoBtn').onclick=async()=>{const q=[$('#f_mitra').value,$('#f_negara').value].filter(Boolean).join(', ');if(!q){toast('Isi mitra/kota dulu');return}toast('Mencari koordinat…');const g=await geocode(q)||await geocode($('#f_negara').value);if(g){$('#f_geo').value=g.join(', ');toast('Koordinat ditemukan; periksa di peta')}else toast('Tidak ditemukan; isi manual (klik kanan di Google Maps untuk menyalin koordinat)')};
  $('#f_kjs').onchange=()=>{const r=AI.rows.find(z=>z.id===$('#f_kjs').value);if(!r)return;const st=(id,v)=>{const e=$('#'+id);if(e&&!e.value&&v)e.value=v};st('f_mitra',r.mitra);if(r.lat&&r.lon)st('f_geo',r.lat+', '+r.lon);st('f_negara',[r.kota,r.negara].filter(Boolean).join(', '));st('f_rujuk',[r.dok,r.no?'No. '+r.no:'',r.tgl?'tanggal '+fmt(r.tgl):''].filter(Boolean).join(' '));const lg=$('#f_lingkup');if(lg&&!lg.value)lg.value=r.cc&&r.cc!=='ID'?'Internasional':'Nasional'};$('#f_mulai').onchange=()=>{grab();$('#f_nomor').placeholder=nomor(cur)};
  $('#fCan').onclick=()=>dlg.close();
@@ -538,6 +540,28 @@ function listDialog(key){
  $('#dB').onclick=e=>{const d=e.target.closest('[data-ldet]'),u=e.target.closest('[data-ledit]');const id=(d||u)&&(d||u).dataset[(d?'ldet':'ledit')];const x=id&&S.items.find(y=>y.id===id);if(!x)return;if(d)openDetail(x);else openForm(x)};
  if(!dlg.open)dlg.showModal();
 }
+
+// ---------- kotak pilihan kota & negara (dapat dicari) ----------
+const CC2='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
+let CNAME=null;function countries(){if(CNAME)return CNAME;let dn=null;try{dn=new Intl.DisplayNames(['id'],{type:'region'})}catch(e){}CNAME=CC2.map(c=>({l:dn?dn.of(c):c,cc:c,t:'Negara'}));return CNAME}
+function placePool(){const m=new Map();const put=(l,g,t)=>{l=String(l||'').trim();if(!l)return;const k=l.toLowerCase();if(!m.has(k))m.set(k,{l,g,t})};
+ (AI.rows||[]).forEach(r=>{const l=[r.kota,r.negara].filter(Boolean).join(', ');if(l)put(l,r.lat&&r.lon?[+r.lat,+r.lon]:null,'Data AIPT 4.1')});
+ S.items.forEach(x=>put(x.negara,x.lat&&x.lon?[+x.lat,+x.lon]:null,'Kegiatan tercatat'));
+ [['Malang, Indonesia',[-7.9666,112.6326]],['Kota Batu, Indonesia',[-7.8671,112.5239]],['Kabupaten Malang, Indonesia',[-8.1844,112.6304]],['Surabaya, Indonesia',[-7.2575,112.7521]],['Jakarta, Indonesia',[-6.2088,106.8456]]].forEach(([l,g])=>put(l,g,'Kota'));
+ return[...m.values()]}
+function cityCombo(inp,geo){if(!inp)return;const box=inp.parentNode.querySelector('.cbxl');let opts=[],act=-1,tm=null,seq=0;
+ const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const show=list=>{opts=list;act=-1;inp.setAttribute('aria-expanded',list.length?'true':'false');box.hidden=!list.length;box.innerHTML=list.map((o,i)=>`<div role="option" id="cbo${i}" data-i="${i}" class="cbo"><span>${esc(o.l)}</span><small>${esc(o.t)}${o.g?' · '+o.g[0].toFixed(3)+', '+o.g[1].toFixed(3):''}</small></div>`).join('')};
+ const pick=o=>{inp.value=o.l;if(o.g&&geo){geo.value=o.g.join(', ');toast('Geotag diisi dari '+o.t.toLowerCase())}show([])};
+ const local=q=>{const n=norm(q);const a=placePool().filter(o=>norm(o.l).includes(n));const c=countries().filter(o=>norm(o.l).includes(n)||o.cc.toLowerCase()===n);return a.slice(0,8).concat(c.slice(0,6))};
+ const remote=async q=>{const my=++seq;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&accept-language=id&q='+encodeURIComponent(q));const j=await r.json();if(my!==seq)return;const seen=new Set(opts.map(o=>o.l.toLowerCase()));const add=j.map(p=>{const a=p.address||{};const city=a.city||a.town||a.municipality||a.county||a.village||a.state||p.name;const l=[city,a.country].filter(Boolean).join(', ');return{l,g:[+(+p.lat).toFixed(5),+(+p.lon).toFixed(5)],t:'OpenStreetMap'+(a.state&&a.state!==city?' · '+a.state:'')}}).filter(o=>o.l&&!seen.has(o.l.toLowerCase())&&seen.add(o.l.toLowerCase()));if(document.activeElement===inp)show(opts.concat(add).slice(0,16))}catch(e){}};
+ inp.addEventListener('input',()=>{const q=inp.value.trim();if(q.length<2){show([]);return}show(local(q));clearTimeout(tm);if(q.length>=3)tm=setTimeout(()=>remote(q),450)});
+ inp.addEventListener('focus',()=>{const q=inp.value.trim();show(q.length>=2?local(q):placePool().slice(0,10))});
+ inp.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=(act+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;box.querySelectorAll('.cbo').forEach((d,i)=>d.classList.toggle('on',i===act));inp.setAttribute('aria-activedescendant','cbo'+act);const el=box.querySelector('.cbo.on');if(el)el.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&act>=0){e.preventDefault();pick(opts[act])}else if(e.key==='Escape'){e.stopPropagation();e.preventDefault();show([])}});
+ box.addEventListener('mousedown',e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();pick(opts[+d.dataset.i])}});
+ inp.addEventListener('blur',()=>setTimeout(()=>show([]),150));
+}
+
 function confirmBox(msg,yes){$('#dT').textContent='Konfirmasi';$('#dB').innerHTML='<p>'+esc(msg)+'</p>';$('#dF').innerHTML='<button type="button" id="cN">Batal</button><button type="button" class="pri dan" id="cY" style="background:var(--bad);border-color:var(--bad);color:#fff">Ya, hapus</button>';$('#cN').onclick=()=>dlg.close();$('#cY').onclick=yes;if(!dlg.open)dlg.showModal()}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Disalin')}catch(e){toast('Browser menolak menyalin')}}
 
