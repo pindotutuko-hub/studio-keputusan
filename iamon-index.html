@@ -471,7 +471,7 @@ function setCell(tc,lines){lines=lines.filter(l=>l!==''&&l!=null);if(!lines.leng
 async function fillDocx(x,lang){
  if(!window.JSZip)throw new Error('JSZip tidak termuat');
  const en=lang==='EN',i=IAM[x.ia],r=x.rinci||{},s=S.settings||{},s2=x.prodi==='S2';
- const res=await fetch('templat/IA-'+x.ia+'_'+lang+'.docx',{credentials:'same-origin'});if(!res.ok)throw new Error('Templat tidak ditemukan ('+res.status+')');
+ const res=await fetch('templat/IA-'+x.ia+'_'+lang+'.docx',{credentials:'same-origin'});if(!res.ok)throw new Error(SV?'Templat tidak ditemukan ('+res.status+')':'templat .docx hanya tersedia di versi pindotutuko.id/khusus/monitoring-ia');
  const zip=await JSZip.loadAsync(await res.arrayBuffer());
  const doc=new DOMParser().parseFromString(await zip.file('word/document.xml').async('string'),'application/xml');
  const body=doc.getElementsByTagNameNS(W,'body')[0];
@@ -533,7 +533,7 @@ async function dlIA(x,lang){
  try{toast('Menyusun dokumen…');const b=await fillDocx(x,lang);const nm=(x.nomor||nomor(x)).replace(/[\/\\:*?"<>|\[\]]+/g,'-').replace(/-+/g,'-')+'_'+lang+'.docx';await download(nm,b,'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}catch(e){toast('Gagal: '+e.message)}
 }
 async function dlTpl(name){
- try{const r=await fetch('templat/'+name,{credentials:'same-origin'});if(!r.ok)throw new Error(r.status);await download(name,await r.blob(),'application/octet-stream')}catch(e){toast('Templat tidak dapat diunduh: '+e.message)}
+ try{const r=await fetch('templat/'+name,{credentials:'same-origin'});if(!r.ok)throw new Error(SV?r.status:'hanya tersedia di versi pindotutuko.id/khusus/monitoring-ia');await download(name,await r.blob(),'application/octet-stream')}catch(e){toast('Templat tidak dapat diunduh: '+e.message)}
 }
 function renderTpl(){
  const row=i=>`<tr><td><b>IA-${i.k}</b> ${esc(i.n)}<br><span class="hint">${esc(i.en)} · ${esc(i.p.join(', '))}</span></td><td style="white-space:nowrap"><button data-tpl="IA-${i.k}_ID.docx">Indonesia</button> <button data-tpl="IA-${i.k}_EN.docx">English</button></td></tr>`;
