@@ -692,12 +692,12 @@ function rekapCSV(){const {W,lab,R}=rkRows();const q=v=>'"'+String(v).replace(/"
 // ---------- Peta geotag ----------
 let MAP=null,MLY=null,PF={ts:'',pd:'',keg:true,doc:true};
 function geoOf(x){if(x.lat&&x.lon)return[+x.lat,+x.lon];const r=(AI.rows||[]).find(z=>(x.kjs&&z.id===x.kjs)||sameMitra(z.mitra,x.mitra));return r&&r.lat&&r.lon?[+r.lat,+r.lon]:null}
-function loadLeaflet(){return new Promise((ok,no)=>{if(window.L&&L.map)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=()=>no(new Error('Leaflet gagal dimuat'));document.head.appendChild(s)})}
+function loadLeaflet(){return new Promise((ok,no)=>{if(window.L&&window.L.map)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=()=>no(new Error('Leaflet gagal dimuat'));document.head.appendChild(s)})}
 function renderPeta(){
  const box=$('#mapBox');if(!box||!$('#p-peta').classList.contains('on'))return;
  const opts=taOptions();$('#pTS').innerHTML='<option value="">Semua tahun</option>'+opts.map(t=>`<option${t===PF.ts?' selected':''}>${esc(t)}</option>`).join('');
  const K=(AI.rows||[]).filter(r=>(!PF.pd||r.prodi===PF.pd||r.prodi==='S1/S2')&&r.lat&&r.lon&&(!PF.ts||kjsAktifTA(r,PF.ts)));
- const L=S.items.filter(x=>(!PF.pd||x.prodi===PF.pd)&&(!PF.ts||ta(x.mulai)===PF.ts));const Lg=L.map(x=>({x,g:geoOf(x)})),noG=Lg.filter(o=>!o.g);
+ const LI=S.items.filter(x=>(!PF.pd||x.prodi===PF.pd)&&(!PF.ts||ta(x.mulai)===PF.ts));const Lg=LI.map(x=>({x,g:geoOf(x)})),noG=Lg.filter(o=>!o.g);
  // kelompok per lokasi
  const G=new Map();const key=g=>g[0].toFixed(3)+','+g[1].toFixed(3);
  if(PF.keg)Lg.filter(o=>o.g).forEach(o=>{const k=key(o.g);if(!G.has(k))G.set(k,{g:o.g,keg:[],doc:[]});G.get(k).keg.push(o.x)});
@@ -709,16 +709,16 @@ function renderPeta(){
  $('#mapNo').innerHTML=noG.length?`<b>${noG.length} kegiatan belum bergeotag:</b> ${noG.slice(0,12).map(o=>`<a href="#peta" data-id="${esc(o.x.id)}">${esc(o.x.nama||o.x.mitra||'(tanpa nama)')}</a>`).join(', ')}${noG.length>12?' …':''}${canEdit()?' <button id="geoAll" type="button">Cari koordinat otomatis</button>':''}`:'';
  if($('#geoAll'))$('#geoAll').onclick=()=>geoBulk(noG.map(o=>o.x));
  loadLeaflet().then(()=>{
-  if(!MAP){MAP=L.map(box,{scrollWheelZoom:false}).setView([-2.5,118],4);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);MLY=L.layerGroup().addTo(MAP)}
+  if(!MAP){MAP=window.L.map(box,{scrollWheelZoom:false}).setView([-2.5,118],4);window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(MAP);MLY=window.L.layerGroup().addTo(MAP)}
   MLY.clearLayers();const cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim()||'#b5532a';
   const ms=pts.map(p=>{const pr=[...new Set(p.keg.map(x=>x.prodi))];const c=p.keg.length?(pr.length===1?col(pr[0]==='S2'?'--s2':'--s1'):col('--acc')):col('--d1');const n=p.keg.length+p.doc.length;
-   const m=L.circleMarker(p.g,{radius:Math.min(18,6+Math.sqrt(n)*3),color:'#fff',weight:2,fillColor:c,fillOpacity:p.keg.length?.9:.55,dashArray:p.keg.length?null:'3'});
+   const m=window.L.circleMarker(p.g,{radius:Math.min(18,6+Math.sqrt(n)*3),color:'#fff',weight:2,fillColor:c,fillOpacity:p.keg.length?.9:.55,dashArray:p.keg.length?null:'3'});
    const t=document.createElement('div');t.style.maxWidth='280px';const h=document.createElement('b');h.textContent=(p.keg[0]&&p.keg[0].mitra)||(p.doc[0]&&p.doc[0].mitra)||'';t.appendChild(h);
    p.keg.forEach(x=>{const d=document.createElement('div');d.style.fontSize='12px';d.textContent='IA-'+x.ia+' · '+x.prodi+' · '+(x.nama||'')+' ('+fmt(x.mulai)+')';t.appendChild(d)});
    p.doc.forEach(r=>{const d=document.createElement('div');d.style.cssText='font-size:12px;color:#666';d.textContent=r.dok+(r.no?' '+r.no:'')+(r.akhir?' · s.d. '+fmt(r.akhir):'')+(r.est?' *':'');t.appendChild(d)});
    m.bindPopup(t);m.addTo(MLY);return m});
   window.__pts=ms;
-  if(ms.length){const b=L.featureGroup(ms).getBounds();MAP.fitBounds(b.pad(.2),{maxZoom:11})}
+  if(ms.length){const b=window.L.featureGroup(ms).getBounds();MAP.fitBounds(b.pad(.2),{maxZoom:11})}
   setTimeout(()=>MAP.invalidateSize(),50);
  }).catch(e=>{box.innerHTML=`<div class="empty">${esc(SV?e.message:'Peta interaktif tersedia di versi pindotutuko.id/khusus/monitoring-ia.')}</div>`});
 }
