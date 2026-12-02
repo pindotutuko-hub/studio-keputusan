@@ -140,6 +140,7 @@ button.tag{border:0;min-height:28px;padding:3px 8px;cursor:pointer}
 #mapBox{touch-action:none;height:520px;border-radius:12px;border:1px solid var(--line);background:var(--soft);z-index:0}.fs{position:fixed!important;inset:0;z-index:9000;background:var(--bg);padding:8px}.fs #mapBox{height:100%!important}.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}#mapList{max-height:520px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 10px}
 .up{color:var(--ok);font-size:11px}.dn{color:var(--bad);font-size:11px}.hm td{min-width:70px}
 @media(max-width:900px){.mapwrap{grid-template-columns:minmax(0,1fr)}#mapBox{height:380px}}
+button.kpi.kb{text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:0}button.kpi.kb:hover{border-color:var(--acc)}td.cl{cursor:pointer}td.cl:hover{outline:2px solid var(--acc2);outline-offset:-2px}button.lnk{all:unset;cursor:pointer;color:inherit}button.lnk:hover{color:var(--acc2);text-decoration:underline}button.lnk:focus-visible{outline:3px solid var(--y)}.stgr:hover{background:var(--soft)}
 table.er tr.pri td{background:light-dark(#fbeee6,#3a261c)}
 @media(max-width:900px){.learn,.grid3{grid-template-columns:minmax(0,1fr)}.el>summary{grid-template-columns:auto minmax(0,1fr);}.el>summary .eb,.el>summary .ec{grid-column:2}}
 
@@ -174,7 +175,7 @@ table.er tr.pri td{background:light-dark(#fbeee6,#3a261c)}
   <div class="row" style="margin-bottom:14px"><div style="width:220px"><label for="fTS">Tahun akademik</label><select id="fTS"></select></div><div style="width:160px"><label for="fPD">Prodi</label><select id="fPD"><option value="">S1 + S2</option><option>S1</option><option>S2</option></select></div></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid2">
-   <div><h2>Cakupan 18 jenis IA</h2><p class="hint" style="margin:-6px 0 10px">Angka = jumlah kegiatan. Sel bergaris = belum ada kegiatan (celah bukti). Sel abu "–" = jenis IA tidak berlaku untuk prodi itu.</p><div class="scroll"><table class="mx" id="mx"></table></div></div>
+   <div><h2>Cakupan 18 jenis IA</h2><p class="hint" style="margin:-6px 0 10px">Angka = jumlah kegiatan; klik sel atau nama IA untuk melihat, mengubah, atau menambah kegiatan. Sel bergaris = belum ada kegiatan (celah bukti). Sel abu "–" = jenis IA tidak berlaku untuk prodi itu.</p><div class="scroll"><table class="mx" id="mx"></table></div></div>
    <div><h2>Perlu tindakan</h2><div id="todo"></div><h2 style="margin-top:22px">Tahapan</h2><div id="stg"></div></div>
   </div>
  </section>
@@ -379,10 +380,10 @@ async function commit(fn,msg){
  }else{toast(msg||'Tersimpan di browser ini')}
  renderAll();
 }
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function ta(d){if(!d)return'';const [y,m]=d.split('-').map(Number);return m>=8?y+'/'+(y+1):(y-1)+'/'+y}
 function sem(d){if(!d)return'';const m=+d.split('-')[1];return(m>=8||m===1)?'Gasal':'Genap'}
-function addDays(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+(+n||0));return t.toISOString().slice(0,10)}
+function addDays(d,n){const [y,m,dd]=d.split('-').map(Number);const t=new Date(Date.UTC(y,m-1,dd+(+n||0)));return t.toISOString().slice(0,10)}
 function fmt(d){if(!d)return'';const [y,m,dd]=d.split('-');return +dd+' '+['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+m-1]+' '+y}
 function buktiList(x){const i=IAM[x.ia];return i?[...new Set(['Dokumen IA ditandatangani para pihak',...i.b,...LAP,...i.l])]:[]}
 function prog(x){const L=buktiList(x);if(!L.length)return 0;const b=x.bukti||{};return L.filter(k=>b[k]).length/L.length}
@@ -400,18 +401,18 @@ function renderDash(){
  const avg=L.length?Math.round(L.reduce((a,x)=>a+prog(x),0)/L.length*100):0;
  const app=IA.flatMap(i=>i.p.filter(p=>!pd||p===pd).map(p=>[i.k,p]));
  const cov=app.filter(([k,p])=>L.some(x=>x.ia===k&&x.prodi===p)).length;
- $('#kpis').innerHTML=`<div class="kpi key"><b>${cov}/${app.length}</b><span>pasangan jenis IA × prodi sudah memiliki kegiatan${ts?' pada '+esc(ts):''}</span></div><div class="kpi"><b>${L.length}</b><span>kegiatan, ${done} selesai</span></div><div class="kpi"><b>${avg}%</b><span>rerata kelengkapan bukti</span></div><div class="kpi"><b style="color:${lt?'var(--bad)':'inherit'}">${lt}</b><span>laporan terlambat</span></div>`;
+ DLX=L;$('#kpis').innerHTML=`<div class="kpi key"><b>${cov}/${app.length}</b><span>pasangan jenis IA × prodi sudah memiliki kegiatan${ts?' pada '+esc(ts):''}</span></div><button class="kpi kb" data-dl="all"><b>${L.length}</b><span>kegiatan, ${done} selesai · lihat daftar ›</span></button><button class="kpi kb" data-dl="bukti"><b>${avg}%</b><span>rerata kelengkapan bukti · lihat ›</span></button><button class="kpi kb" data-dl="late"><b style="color:${lt?'var(--bad)':'inherit'}">${lt}</b><span>laporan terlambat${lt?' · lihat ›':''}</span></button>`;
  const cls=n=>n===0?'c0':n===1?'c1':n<4?'c2':'c3';
  let h='<thead><tr><th>Jenis IA</th><th class="n">S1</th><th class="n">S2</th></tr></thead><tbody>',fol='';
  for(const i of [...IA].sort((a,b)=>a.f.localeCompare(b.f)||a.k.localeCompare(b.k))){
   if(i.f!==fol){fol=i.f;h+=`<tr class="grp"><td colspan="3">${esc(fol)} ${esc(FOL[fol])}</td></tr>`}
-  h+=`<tr><td><b>IA-${i.k}</b> ${esc(i.n)}</td>`+['S1','S2'].map(p=>{if(!i.p.includes(p))return'<td class="c na">–</td>';if(pd&&p!==pd)return'<td class="c na">·</td>';const n=L.filter(x=>x.ia===i.k&&x.prodi===p).length;return`<td class="c ${cls(n)}" title="${n} kegiatan${i.opt===p?' (opsional)':''}">${n}${i.opt===p?'<span class="hint">*</span>':''}</td>`}).join('')+'</tr>'}
+  h+=`<tr><td><button class="lnk" data-dl="ia:${i.k}:"><b>IA-${i.k}</b> ${esc(i.n)}</button></td>`+['S1','S2'].map(p=>{if(!i.p.includes(p))return'<td class="c na">–</td>';if(pd&&p!==pd)return'<td class="c na">·</td>';const n=L.filter(x=>x.ia===i.k&&x.prodi===p).length;return`<td class="c ${cls(n)} cl" data-dl="ia:${i.k}:${p}" title="${n} kegiatan IA-${i.k} ${p}${i.opt===p?' (opsional)':''} · klik untuk melihat/menambah">${n}${i.opt===p?'<span class="hint">*</span>':''}</td>`}).join('')+'</tr>'}
  $('#mx').innerHTML=h+'</tbody>';
  const todo=[];
  for(const x of L){if(late(x))todo.push([0,x,'Laporan terlambat sejak '+fmt(due(x))]);else if(x.status!=='selesai'&&due(x)&&due(x)>=today()&&x.selesai&&x.selesai<=today())todo.push([1,x,'Laporan jatuh tempo '+fmt(due(x))]);else if(x.status==='rencana'&&x.mulai&&x.mulai<=addDays(today(),14))todo.push([2,x,'IA belum ditandatangani, mulai '+fmt(x.mulai)]);else if(x.status==='selesai'&&prog(x)<1)todo.push([3,x,'Selesai, bukti baru '+Math.round(prog(x)*100)+'%'])}
  todo.sort((a,b)=>a[0]-b[0]);
- $('#todo').innerHTML=todo.length?'<table class="list"><tbody>'+todo.slice(0,8).map(([p,x,t])=>`<tr data-id="${esc(x.id)}"><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="${p===0?'late':'hint'}">${esc(t)}</span></td></tr>`).join('')+'</tbody></table>'+(todo.length>8?`<p class="hint">+${todo.length-8} lainnya</p>`:''):'<div class="empty">'+(L.length?'Tidak ada yang mendesak.':'Belum ada kegiatan. Klik "+ Kegiatan baru" atau pilih dari Katalog IA.')+'</div>';
- $('#stg').innerHTML=ST.map(([k,v])=>{const n=L.filter(x=>x.status===k).length,pc=L.length?n/L.length*100:0;return`<div style="display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:6px 0;font-size:14px"><span>${esc(v)}</span><div class="bar"><i style="width:${pc}%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">${n}</span></div>`}).join('');
+ $('#todo').innerHTML=todo.length?'<table class="list"><tbody>'+todo.slice(0,8).map(([p,x,t])=>`<tr data-id="${esc(x.id)}" title="Klik untuk detail dan ubah"><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="${p===0?'late':'hint'}">${esc(t)}</span></td><td class="n" style="vertical-align:middle;color:var(--acc2);white-space:nowrap">Detail ›</td></tr>`).join('')+'</tbody></table>'+(todo.length>8?`<p class="hint">+${todo.length-8} lainnya</p>`:''):'<div class="empty">'+(L.length?'Tidak ada yang mendesak.':'Belum ada kegiatan. Klik "+ Kegiatan baru" atau pilih dari Katalog IA.')+'</div>';
+ $('#stg').innerHTML=ST.map(([k,v])=>{const n=L.filter(x=>x.status===k).length,pc=L.length?n/L.length*100:0;return`<div class="stgr" data-dl="st:${k}" title="Klik untuk melihat kegiatan tahap ${esc(v)}" style="display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:2px 0;padding:4px 0;font-size:14px;cursor:pointer"><span>${esc(v)}</span><div class="bar"><i style="width:${pc}%"></i></div><span style="text-align:right;font-variant-numeric:tabular-nums">${n}</span></div>`}).join('');
 }
 function renderList(){
  fillTS($('#kTS'));
@@ -519,6 +520,22 @@ function openDetail(x){
  $('#fCan').onclick=()=>dlg.close();$('#fEdit').onclick=()=>openForm(x);if(!canEdit()){$('#fEdit').remove();$('#fDup').remove()}
  $('#fDup').onclick=()=>{const c=JSON.parse(JSON.stringify(x));c.id='k'+Date.now().toString(36);c.nomor='';c.status='rencana';c.bukti={};c.prodi=x.prodi==='S1'&&i.p.includes('S2')?'S2':x.prodi;cur=c;drawForm()};
  $('#fDocID').onclick=()=>dlIA(x,'ID');$('#fDocEN').onclick=()=>dlIA(x,'EN');$('#fCopy').onclick=()=>copy(iaText(x),'Isian IA disalin; tempel ke tabel templat Word');
+ if(!dlg.open)dlg.showModal();
+}
+let DLX=[];
+function listDialog(key){
+ const [t,a,b]=key.split(':');let L=DLX.slice(),title='Kegiatan',add=null;
+ if(t==='ia'){L=L.filter(x=>x.ia===a&&(!b||x.prodi===b));title='IA-'+a+' '+IAM[a].n+(b?' · '+b:'');if(canEdit())add={ia:a,pd:b}}
+ else if(t==='st'){L=L.filter(x=>x.status===a);title='Tahap: '+STM[a]}
+ else if(t==='late'){L=L.filter(late);title='Laporan terlambat'}
+ else if(t==='bukti'){L=L.sort((p,q)=>prog(p)-prog(q));title='Kelengkapan bukti (terendah dulu)'}
+ else title='Semua kegiatan';
+ $('#dT').textContent=title+' ('+L.length+')';
+ $('#dB').innerHTML=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Kegiatan</th><th>IA</th><th>Prodi</th><th>Tanggal</th><th>Tahap</th><th>Bukti</th><th></th></tr></thead><tbody>${L.sort((p,q)=>(q.mulai||'').localeCompare(p.mulai||'')).map(x=>`<tr><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="hint">${esc(x.mitra||'')}</span>${late(x)?'<br><span class="late">Laporan terlambat sejak '+esc(fmt(due(x)))+'</span>':''}</td><td>IA-${esc(x.ia)}</td><td>${esc(x.prodi)}</td><td style="white-space:nowrap">${esc(fmt(x.mulai))}</td><td>${pill(x.status)}</td><td class="n">${Math.round(prog(x)*100)}%</td><td style="white-space:nowrap"><button type="button" data-ldet="${esc(x.id)}">Detail</button>${canEdit()?` <button type="button" class="pri" data-ledit="${esc(x.id)}">Ubah</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada kegiatan.</div>';
+ $('#dF').innerHTML=(add?`<button type="button" class="pri" id="lAdd">+ Catat kegiatan IA-${esc(add.ia)}${add.pd?' '+esc(add.pd):''}</button>`:'')+'<span style="flex:1"></span><button type="button" id="fCan">Tutup</button>';
+ $('#fCan').onclick=()=>dlg.close();
+ if(add)$('#lAdd').onclick=()=>{openForm(null,add.ia);if(add.pd&&IAM[add.ia].p.includes(add.pd)){cur.prodi=add.pd;drawForm()}};
+ $('#dB').onclick=e=>{const d=e.target.closest('[data-ldet]'),u=e.target.closest('[data-ledit]');const id=(d||u)&&(d||u).dataset[(d?'ldet':'ledit')];const x=id&&S.items.find(y=>y.id===id);if(!x)return;if(d)openDetail(x);else openForm(x)};
  if(!dlg.open)dlg.showModal();
 }
 function confirmBox(msg,yes){$('#dT').textContent='Konfirmasi';$('#dB').innerHTML='<p>'+esc(msg)+'</p>';$('#dF').innerHTML='<button type="button" id="cN">Batal</button><button type="button" class="pri dan" id="cY" style="background:var(--bad);border-color:var(--bad);color:#fff">Ya, hapus</button>';$('#cN').onclick=()=>dlg.close();$('#cY').onclick=yes;if(!dlg.open)dlg.showModal()}
@@ -846,6 +863,7 @@ const go=()=>{const t=location.hash.slice(1);const b=$(`#tabs button[data-t="${t
 $('#bAdd').onclick=()=>openForm();
 $('#dX').onclick=()=>dlg.close();
 document.addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r&&!dlg.contains(r)){const x=S.items.find(y=>y.id===r.dataset.id);if(x)openDetail(x)}const n=e.target.closest('[data-new]');if(n)openForm(null,n.dataset.new);const tp=e.target.closest('[data-tpl]');if(tp)dlTpl(tp.dataset.tpl);
+ const dl=e.target.closest('[data-dl]');if(dl&&!dlg.contains(dl)){listDialog(dl.dataset.dl);return}
  const kr=e.target.closest('[data-kr]');if(kr){DKR=kr.dataset.kr;renderDep()}
  const dj=e.target.closest('[data-dj]');if(dj){DJ=dj.dataset.dj;$$('[data-dj]').forEach(b=>b.classList.toggle('on',b===dj));renderDep()}
  const lk=e.target.closest('[data-lk]');if(lk)lkDialog(lk.dataset.lk);
