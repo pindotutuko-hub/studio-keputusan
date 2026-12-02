@@ -289,6 +289,10 @@ function pt_iamon_aipt() {
 	$st    = json_decode( (string) $raw, true );
 	$store = ( is_array( $st ) && isset( $st['store'] ) && is_array( $st['store'] ) ) ? $st['store'] : array();
 	$dec   = function ( $v ) {
+		if ( is_string( $v ) && 0 === strpos( $v, 'gz:' ) ) {
+			$bin = base64_decode( substr( $v, 3 ), true );
+			$v   = ( false !== $bin && function_exists( 'gzdecode' ) ) ? (string) @gzdecode( $bin ) : '';
+		}
 		if ( is_string( $v ) ) {
 			$v = json_decode( $v, true );
 		}
