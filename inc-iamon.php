@@ -214,7 +214,8 @@ function pt_iamon_api( $ep ) {
 		$in   = json_decode( (string) file_get_contents( 'php://input' ), true );
 		$ids  = isset( $in['ids'] ) && is_array( $in['ids'] ) ? array_map( 'strval', $in['ids'] ) : array();
 		$unit = isset( $in['unit'] ) ? sanitize_text_field( (string) $in['unit'] ) : '';
-		pt_iamon_json( pt_iamon_aipt_setunit( $ids, $unit ) );
+		$geo  = ( isset( $in['lat'], $in['lon'] ) && is_numeric( $in['lat'] ) && is_numeric( $in['lon'] ) && abs( $in['lat'] ) <= 90 && abs( $in['lon'] ) <= 180 ) ? array( (float) $in['lat'], (float) $in['lon'] ) : null;
+		pt_iamon_json( pt_iamon_aipt_setunit( $ids, $unit, $geo ) );
 	}
 	/* Pemasangan berkas aplikasi oleh administrator (index.html dan templat .docx, daftar putih). */
 	if ( 'pasang' === $ep && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
@@ -374,9 +375,9 @@ function pt_iamon_aipt( $semua = false ) {
 	return array( 'ok' => true, 'rows' => $rows, 'total' => count( $all ), 'borang' => $borang, 'at' => gmdate( 'c', (int) filemtime( $f ) ) );
 }
 
-function pt_iamon_aipt_setunit( $ids, $unit ) {
+function pt_iamon_aipt_setunit( $ids, $unit, $geo = null ) {
 	$f = pt_iamon_aipt_file();
-	if ( '' === $f || ! $ids || '' === $unit ) {
+	if ( '' === $f || ! $ids || ( '' === $unit && ! $geo ) ) {
 		return array( 'ok' => false, 'error' => 'Data atau parameter tidak lengkap.' );
 	}
 	$fh = fopen( $f, 'c+' );
@@ -399,7 +400,13 @@ function pt_iamon_aipt_setunit( $ids, $unit ) {
 	if ( isset( $k['rows'] ) && is_array( $k['rows'] ) ) {
 		foreach ( $k['rows'] as &$r ) {
 			if ( is_array( $r ) && isset( $r['id'] ) && in_array( (string) $r['id'], $ids, true ) ) {
-				$r['unit'] = $unit;
+				if ( '' !== $unit ) {
+					$r['unit'] = $unit;
+				}
+				if ( $geo ) {
+					$r['lat'] = $geo[0];
+					$r['lon'] = $geo[1];
+				}
 				$n++;
 			}
 		}
