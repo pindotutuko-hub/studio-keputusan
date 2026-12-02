@@ -196,6 +196,12 @@ function pt_iamon_api( $ep ) {
 	if ( 'aipt' === $ep && 'GET' === $_SERVER['REQUEST_METHOD'] ) {
 		pt_iamon_json( pt_iamon_aipt() );
 	}
+	if ( 'aipt-cari' === $ep && 'GET' === $_SERVER['REQUEST_METHOD'] ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			pt_iamon_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		pt_iamon_json( pt_iamon_aipt( true ) );
+	}
 	/* Administrator: isi kolom unit pelaksana dokumen kerja sama di Simulasi IAPT 4.1 */
 	if ( 'aipt-unit' === $ep && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -287,7 +293,7 @@ function pt_iamon_aipt_file() {
 	$f = rtrim( $data, '/' ) . '/state.json';
 	return is_file( $f ) ? $f : '';
 }
-function pt_iamon_aipt() {
+function pt_iamon_aipt( $semua = false ) {
 	$f = pt_iamon_aipt_file();
 	if ( '' === $f ) {
 		return array( 'ok' => false, 'error' => 'Data Simulasi IAPT 4.1 tidak ditemukan di server.' );
@@ -323,6 +329,10 @@ function pt_iamon_aipt() {
 		$txt  = implode( ' ', array( isset( $r['mitra'] ) ? (string) $r['mitra'] : '', isset( $r['bidang'] ) ? (string) $r['bidang'] : '', isset( $r['ocr']['berkas'] ) ? (string) $r['ocr']['berkas'] : '' ) );
 		$est  = false;
 		$lvl  = 'prodi';
+		if ( $semua ) {
+			$rows[] = array( 'id' => isset( $r['id'] ) ? (string) $r['id'] : '', 'mitra' => isset( $r['mitra'] ) ? (string) $r['mitra'] : '', 'dok' => isset( $r['dok'] ) ? (string) $r['dok'] : '', 'cc' => isset( $r['cc'] ) ? (string) $r['cc'] : '', 'negara' => isset( $r['negara'] ) ? (string) $r['negara'] : '', 'tgl' => isset( $r['tgl'] ) ? (string) $r['tgl'] : '', 'akhir' => isset( $r['akhir'] ) ? (string) $r['akhir'] : '', 'bidang' => isset( $r['bidang'] ) ? (string) $r['bidang'] : '', 'unit' => $unit, 'berkas' => isset( $r['ocr']['berkas'] ) ? (string) $r['ocr']['berkas'] : '', 'lat' => isset( $r['lat'] ) && is_numeric( $r['lat'] ) ? (float) $r['lat'] : null, 'lon' => isset( $r['lon'] ) && is_numeric( $r['lon'] ) ? (float) $r['lon'] : null, 'jenis' => isset( $r['jenis'] ) ? (string) $r['jenis'] : '', 'no' => isset( $r['no'] ) ? (string) $r['no'] : '', 'kota' => isset( $r['kota'] ) ? (string) $r['kota'] : '' );
+			continue;
+		}
 		if ( '' !== trim( $unit ) ) {
 			if ( ! preg_match( '/arsitektur/i', $unit ) ) {
 				continue;
