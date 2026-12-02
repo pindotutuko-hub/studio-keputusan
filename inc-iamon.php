@@ -343,7 +343,7 @@ function pt_iamon_aipt() {
 		$g      = function ( $k ) use ( $r ) {
 			return isset( $r[ $k ] ) && is_scalar( $r[ $k ] ) ? (string) $r[ $k ] : '';
 		};
-		$rows[] = array( 'id' => $g( 'id' ), 'mitra' => $g( 'mitra' ), 'dok' => $g( 'dok' ), 'no' => $g( 'no' ), 'tgl' => $g( 'tgl' ), 'akhir' => $g( 'akhir' ), 'jenis' => $g( 'jenis' ), 'negara' => $g( 'negara' ), 'cc' => $g( 'cc' ), 'kota' => $g( 'kota' ), 'bidang' => $g( 'bidang' ), 'unit' => $unit, 'prodi' => $prodi, 'est' => $est, 'lvl' => $lvl );
+		$rows[] = array( 'id' => $g( 'id' ), 'mitra' => $g( 'mitra' ), 'dok' => $g( 'dok' ), 'no' => $g( 'no' ), 'tgl' => $g( 'tgl' ), 'akhir' => $g( 'akhir' ), 'jenis' => $g( 'jenis' ), 'negara' => $g( 'negara' ), 'cc' => $g( 'cc' ), 'kota' => $g( 'kota' ), 'bidang' => $g( 'bidang' ), 'unit' => $unit, 'prodi' => $prodi, 'est' => $est, 'lvl' => $lvl, 'lat' => isset( $r['lat'] ) && is_numeric( $r['lat'] ) ? (float) $r['lat'] : null, 'lon' => isset( $r['lon'] ) && is_numeric( $r['lon'] ) ? (float) $r['lon'] : null );
 	}
 	$akr    = $dec( isset( $store['-akr'] ) ? $store['-akr'] : '' );
 	$borang = array();
