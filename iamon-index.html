@@ -292,6 +292,7 @@ table.er tr.pri td{background:light-dark(#fbeee6,#3a261c)}
   <ul>
    <li><b>Validasi formulir</b>: nama kegiatan wajib diisi dan bagian "…" pada nama baku harus dilengkapi; tanggal selesai tidak boleh sebelum tanggal mulai. Tombol Esc tidak menutup formulir yang belum disimpan — gunakan Simpan atau Batal.</li>
    <li><b>Kota, negara mitra</b>: ketik minimal 2 huruf untuk memilih dari daftar kota AIPT 4.1 dan negara. Untuk kota lain, pilih baris "Cari … di OpenStreetMap" atau tekan Enter. Memilih kota mengisi geotag; mengganti kota tanpa koordinat mengosongkan geotag lama.</li>
+   <li><b>Cari koordinat otomatis</b> (tab Peta) hanya memproses kegiatan yang kota/negaranya terisi, lalu menampilkan hasil OpenStreetMap untuk diperiksa; hanya baris yang dicentang yang disimpan.</li>
    <li><b>Pulihkan dari JSON</b> meminta konfirmasi lebih dulu karena mengganti seluruh data (di pindotutuko.id: untuk semua pengguna); baris yang tidak dikenali dilewati dan jumlahnya disebutkan.</li>
    <li><b>Simpan gagal</b>: bila koneksi terputus atau ada pengguna lain menyimpan bersamaan, perubahan tidak tersimpan dan data terbaru dimuat ulang; ulangi perubahan. Server memeriksa format data sebelum menulis dan menolak penyimpanan bila penulisan berkas gagal, sehingga data lama tetap utuh.</li>
    <li><b>Ekspor CSV</b> (daftar kegiatan dan rekap) menetralkan isian yang diawali =, +, − atau @ agar tidak dijalankan sebagai rumus di Excel. Rekap CSV memuat kolom Jumlah; indikator yang tidak dapat dijumlahkan antartahun (mitra unik, rerata, dokumen aktif, mitra luar negeri aktif) ditampilkan "–".</li>
@@ -501,7 +502,7 @@ function drawForm(){
  $('#f_ia').onchange=()=>{const old=cur.ia;grab();const k=$('#f_ia').value,j=IAM[k];if(!cur.nama||cur.nama===IAM[old].t)cur.nama=j.t;cur.ia=k;if(!j.p.includes(cur.prodi))cur.prodi=j.p[0];drawForm()};
  $('#f_prodi').onchange=()=>{grab();drawForm()};
  cityCombo($('#f_negara'),$('#f_geo'));
- $('#f_geoBtn').onclick=async()=>{const q=[$('#f_mitra').value,$('#f_negara').value].filter(Boolean).join(', ');if(!q){toast('Isi mitra/kota dulu');return}toast('Mencari koordinat…');const g=await geocode(q)||await geocode($('#f_negara').value);if(g){$('#f_geo').value=g.join(', ');toast('Koordinat ditemukan; periksa di peta')}else toast('Tidak ditemukan; isi manual (klik kanan di Google Maps untuk menyalin koordinat)')};
+ $('#f_geoBtn').onclick=async()=>{const q=[$('#f_mitra').value,$('#f_negara').value].filter(Boolean).join(', ');if(!q){toast('Isi mitra/kota dulu');return}toast('Mencari koordinat…');const g=await geocode(q)||await geocode($('#f_negara').value);if(g){$('#f_geo').value=g.ll.join(', ');toast('Koordinat ditemukan; periksa di peta')}else toast('Tidak ditemukan; isi manual (klik kanan di Google Maps untuk menyalin koordinat)')};
  $('#f_kjs').onchange=()=>{const r=AI.rows.find(z=>z.id===$('#f_kjs').value);if(!r)return;const st=(id,v)=>{const e=$('#'+id);if(e&&!e.value&&v)e.value=v};st('f_mitra',r.mitra);if(r.lat&&r.lon)st('f_geo',r.lat+', '+r.lon);st('f_negara',[r.kota,r.negara].filter(Boolean).join(', '));st('f_rujuk',[r.dok,r.no?'No. '+r.no:'',r.tgl?'tanggal '+fmt(r.tgl):''].filter(Boolean).join(' '));const lg=$('#f_lingkup');if(lg&&!lg.value)lg.value=r.cc&&r.cc!=='ID'?'Internasional':'Nasional'};$('#f_mulai').onchange=()=>{grab();$('#f_nomor').placeholder=nomor(cur)};
  $('#fCan').onclick=()=>dlg.close();
  $('#fSave').onclick=()=>{grab();if(!cur.nama){$('#f_nama').focus();toast('Nama kegiatan wajib diisi');return}if(/…/.test(cur.nama)){$('#f_nama').focus();toast('Lengkapi bagian "…" pada nama kegiatan');return}if(cur.mulai&&cur.selesai&&cur.selesai<cur.mulai){$('#f_selesai').focus();toast('Tanggal selesai tidak boleh sebelum tanggal mulai');return}const it=JSON.parse(JSON.stringify(cur));dlg.close();commit(T=>{const k=T.items.findIndex(y=>y.id===it.id);if(k>=0)T.items[k]=it;else T.items.push(it)},'Kegiatan tersimpan')};
@@ -777,10 +778,15 @@ function renderPeta(){
   setTimeout(()=>MAP.invalidateSize(),50);
  }).catch(e=>{box.innerHTML=`<div class="empty">${esc(SV?e.message:'Peta interaktif tersedia di versi pindotutuko.id/khusus/monitoring-ia.')}</div>`});
 }
-async function geocode(q){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();return j[0]?[+(+j[0].lat).toFixed(5),+(+j[0].lon).toFixed(5)]:null}catch(e){return null}}
+async function geocode(q){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();return j[0]?{ll:[+(+j[0].lat).toFixed(5),+(+j[0].lon).toFixed(5)],nm:String(j[0].display_name||'')}:null}catch(e){return null}}
 async function geoBulk(list){const done={};list=list.filter(x=>x.negara);if(!list.length){toast('Isi dulu "Kota, negara mitra" pada kegiatan agar koordinat dapat dicari');return}for(const x of list){const q=[x.mitra,x.negara].filter(Boolean).join(', ');toast('Mencari: '+q);const g=await geocode(q);if(g)done[x.id]=g;await new Promise(r=>setTimeout(r,1100))}
- const n=Object.keys(done).length;if(!n){toast('Koordinat tidak ditemukan; isi manual di formulir kegiatan');return}
- await commit(T=>{T.items.forEach(x=>{if(done[x.id]){x.lat=done[x.id][0];x.lon=done[x.id][1]}})},n+' kegiatan diberi koordinat');renderPeta()}
+ const ids=Object.keys(done);if(!ids.length){toast('Koordinat tidak ditemukan; isi manual di formulir kegiatan');return}
+ $('#dT').textContent='Periksa hasil pencarian koordinat';
+ $('#dB').innerHTML='<p class="hint">Hasil OpenStreetMap bisa keliru (mis. nama mitra yang mirip di kota lain). Centang hanya yang lokasinya benar.</p><table class="list"><thead><tr><th></th><th>Kegiatan / mitra</th><th>Lokasi ditemukan</th><th>Koordinat</th></tr></thead><tbody>'+ids.map(id=>{const x=list.find(y=>y.id===id),g=done[id];return'<tr><td><input type="checkbox" data-g="'+esc(id)+'" checked aria-label="Simpan koordinat '+esc(x.mitra||x.nama)+'"></td><td><b>'+esc(x.mitra||'–')+'</b><br><span class="hint">'+esc(x.nama)+' · '+esc(x.negara)+'</span></td><td>'+esc(g.nm)+'</td><td class="num">'+g.ll.join(', ')+'</td></tr>'}).join('')+'</tbody></table>';
+ $('#dF').innerHTML='<button type="button" id="gN">Batal</button><button type="button" class="pri" id="gY">Simpan koordinat terpilih</button>';
+ $('#gN').onclick=()=>dlg.close();
+ $('#gY').onclick=async()=>{const pick={};$$('#dB [data-g]').forEach(c=>{if(c.checked)pick[c.dataset.g]=done[c.dataset.g].ll});const n=Object.keys(pick).length;dlg.close();if(!n){toast('Tidak ada koordinat yang disimpan');return}await commit(T=>{T.items.forEach(x=>{if(pick[x.id]){x.lat=pick[x.id][0];x.lon=pick[x.id][1]}})},n+' kegiatan diberi koordinat');renderPeta()};
+ if(!dlg.open)dlg.showModal()}
 
 // ---------- templat & IA terisi (.docx) ----------
 const EN_R={'01.narsum':'Practitioner (name, position, firm/institution)','01.stra':'Licence/registration no.','01.jml':'Number of sessions','01.minggu':'Week(s) according to the syllabus',
