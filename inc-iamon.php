@@ -193,6 +193,40 @@ function pt_iamon_api( $ep ) {
 		fclose( $fh );
 		pt_iamon_json( array( 'ok' => true, 'rev' => $out['rev'], 'at' => $out['at'], 'by' => $out['by'] ) );
 	}
+	/* Pemasangan berkas aplikasi oleh administrator (index.html dan templat .docx, daftar putih). */
+	if ( 'pasang' === $ep && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			pt_iamon_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		$nonce = isset( $_SERVER['HTTP_X_PT_NONCE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_PT_NONCE'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'pt_iamon' ) ) {
+			pt_iamon_json( array( 'error' => 'Sesi kedaluwarsa. Muat ulang halaman.' ), 403 );
+		}
+		$done = array();
+		foreach ( $_FILES as $fl ) {
+			$name = isset( $fl['name'] ) ? basename( (string) $fl['name'] ) : '';
+			if ( ! empty( $fl['error'] ) || ! is_uploaded_file( $fl['tmp_name'] ) ) {
+				continue;
+			}
+			if ( 'index.html' === $name ) {
+				$dir = PT_IAMON_APP;
+			} elseif ( preg_match( '#^((IA-(0[1-9]|1[0-8]|Umum)_(ID|EN))|Daftar-IA)\.docx$#', $name ) ) {
+				$dir = PT_IAMON_APP . '/templat';
+			} else {
+				continue;
+			}
+			if ( ! is_dir( $dir ) ) {
+				wp_mkdir_p( $dir );
+			}
+			if ( 'index.html' === $name && is_file( $dir . '/index.html' ) ) {
+				copy( $dir . '/index.html', $dir . '/index.html.bak-' . gmdate( 'Ymd-His' ) );
+			}
+			if ( move_uploaded_file( $fl['tmp_name'], $dir . '/' . $name ) ) {
+				$done[] = $name;
+			}
+		}
+		pt_iamon_json( array( 'ok' => true, 'files' => $done ) );
+	}
 	pt_iamon_json( array( 'error' => 'Tidak ditemukan.' ), 404 );
 }
 
