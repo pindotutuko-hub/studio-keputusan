@@ -193,6 +193,9 @@ function pt_iamon_api( $ep ) {
 		fclose( $fh );
 		pt_iamon_json( array( 'ok' => true, 'rev' => $out['rev'], 'at' => $out['at'], 'by' => $out['by'] ) );
 	}
+	if ( 'aipt' === $ep && 'GET' === $_SERVER['REQUEST_METHOD'] ) {
+		pt_iamon_json( pt_iamon_aipt() );
+	}
 	/* Pemasangan berkas aplikasi oleh administrator (index.html dan templat .docx, daftar putih). */
 	if ( 'pasang' === $ep && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -255,3 +258,84 @@ function pt_iamon_index() {
 	echo $body; // phpcs:ignore
 	exit;
 }
+
+/* ---------------- data Simulasi IAPT 4.1 (hanya baca) ---------------- */
+function pt_iamon_aipt_file() {
+	$dir  = untrailingslashit( ABSPATH ) . '/iapt41';
+	$data = $dir . '/data';
+	$cfg  = $dir . '/inc/config.php';
+	if ( is_file( $cfg ) ) {
+		$t = (string) file_get_contents( $cfg );
+		if ( preg_match( "#^\s*['\"]data_dir['\"]\s*=>\s*['\"]([^'\"]+)['\"]#m", $t, $m ) ) {
+			$data = $m[1];
+		}
+	}
+	$f = rtrim( $data, '/' ) . '/state.json';
+	return is_file( $f ) ? $f : '';
+}
+function pt_iamon_aipt() {
+	$f = pt_iamon_aipt_file();
+	if ( '' === $f ) {
+		return array( 'ok' => false, 'error' => 'Data Simulasi IAPT 4.1 tidak ditemukan di server.' );
+	}
+	$fh  = fopen( $f, 'r' );
+	$raw = '';
+	if ( $fh ) {
+		flock( $fh, LOCK_SH );
+		$raw = stream_get_contents( $fh );
+		flock( $fh, LOCK_UN );
+		fclose( $fh );
+	}
+	$st    = json_decode( (string) $raw, true );
+	$store = ( is_array( $st ) && isset( $st['store'] ) && is_array( $st['store'] ) ) ? $st['store'] : array();
+	$dec   = function ( $v ) {
+		if ( is_string( $v ) ) {
+			$v = json_decode( $v, true );
+		}
+		return is_array( $v ) ? $v : array();
+	};
+	$kjs   = $dec( isset( $store['-kjs'] ) ? $store['-kjs'] : '' );
+	$rows  = array();
+	$all   = isset( $kjs['rows'] ) && is_array( $kjs['rows'] ) ? $kjs['rows'] : array();
+	foreach ( $all as $r ) {
+		if ( ! is_array( $r ) ) {
+			continue;
+		}
+		$unit = isset( $r['unit'] ) ? (string) $r['unit'] : '';
+		$txt  = implode( ' ', array( isset( $r['mitra'] ) ? (string) $r['mitra'] : '', isset( $r['bidang'] ) ? (string) $r['bidang'] : '', isset( $r['ocr']['berkas'] ) ? (string) $r['ocr']['berkas'] : '' ) );
+		$est  = false;
+		if ( '' !== trim( $unit ) ) {
+			if ( ! preg_match( '/arsitektur/i', $unit ) ) {
+				continue;
+			}
+			$prodi = preg_match( '/\bS-?2\b|magister|pasca/i', $unit ) ? 'S2' : ( preg_match( '/\bS-?1\b|sarjana/i', $unit ) ? 'S1' : 'S1/S2' );
+		} elseif ( preg_match( '/arsitektur|perumahan|permukiman|tata ruang|perencanaan kota/i', $txt ) ) {
+			$prodi = 'S1/S2';
+			$est   = true;
+		} else {
+			continue;
+		}
+		$g      = function ( $k ) use ( $r ) {
+			return isset( $r[ $k ] ) && is_scalar( $r[ $k ] ) ? (string) $r[ $k ] : '';
+		};
+		$rows[] = array( 'id' => $g( 'id' ), 'mitra' => $g( 'mitra' ), 'dok' => $g( 'dok' ), 'no' => $g( 'no' ), 'tgl' => $g( 'tgl' ), 'akhir' => $g( 'akhir' ), 'jenis' => $g( 'jenis' ), 'negara' => $g( 'negara' ), 'cc' => $g( 'cc' ), 'kota' => $g( 'kota' ), 'bidang' => $g( 'bidang' ), 'unit' => $unit, 'prodi' => $prodi, 'est' => $est );
+	}
+	$akr    = $dec( isset( $store['-akr'] ) ? $store['-akr'] : '' );
+	$borang = array();
+	foreach ( array( 's1', 's2' ) as $p ) {
+		$led = $dec( isset( $akr[ 'lamdepilar-' . $p . '-led' ] ) ? $akr[ 'lamdepilar-' . $p . '-led' ] : '' );
+		if ( isset( $led['elemen'] ) && is_array( $led['elemen'] ) ) {
+			$el = array();
+			foreach ( $led['elemen'] as $k => $v ) {
+				if ( is_array( $v ) && isset( $v['skor'] ) && is_numeric( $v['skor'] ) ) {
+					$el[ (string) $k ] = array( 'skor' => (int) $v['skor'] );
+				}
+			}
+			if ( $el ) {
+				$borang[ $p ] = array( 'elemen' => $el );
+			}
+		}
+	}
+	return array( 'ok' => true, 'rows' => $rows, 'total' => count( $all ), 'borang' => $borang, 'at' => gmdate( 'c', (int) filemtime( $f ) ) );
+}
+
