@@ -95,6 +95,20 @@ function pt_iamon_route() {
 		pt_iamon_api( substr( $rest, 5 ) );
 	}
 	$f = ltrim( $rest, '/' );
+	if ( preg_match( '#^templat/((IA-(0[1-9]|1[0-8]|Umum)_(ID|EN))|Daftar-IA)\.docx$#', $f, $tm ) ) {
+		$tp = PT_IAMON_APP . '/templat/' . $tm[1] . '.docx';
+		if ( ! is_file( $tp ) ) {
+			status_header( 404 );
+			exit;
+		}
+		status_header( 200 );
+		header( 'Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document' );
+		header( 'Content-Disposition: attachment; filename="' . $tm[1] . '.docx"' );
+		header( 'Content-Length: ' . filesize( $tp ) );
+		header( 'X-Content-Type-Options: nosniff' );
+		readfile( $tp );
+		exit;
+	}
 	if ( '' !== $f && 'index.html' !== $f ) {
 		status_header( 404 );
 		exit;
