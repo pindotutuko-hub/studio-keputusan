@@ -88,7 +88,7 @@ legend{font-weight:700;padding:0 6px;font-size:15px}
 .cat h3{margin:0 0 4px}
 .tag{display:inline-block;font-size:12px;background:var(--soft);border-radius:6px;padding:2px 7px;margin:2px 3px 0 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-.toast.on{opacity:1}.toast.on a{pointer-events:auto}
+.toast.on{opacity:1}.drf{display:grid;gap:10px;margin:6px 0 12px}.drfa{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;text-decoration:none;color:inherit;background:var(--card,transparent)}.drfa:hover{border-color:var(--acc)}.drfa span{font-size:13px;color:var(--mut)}.toast.on a{pointer-events:auto}
 .prose{max-width:760px}.prose li{margin:4px 0}
 footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
 .scroll{overflow-x:auto}
@@ -299,6 +299,12 @@ table.er tr.pri td{background:light-dark(#fbeee6,#3a261c)}
   <ul>
    <li>Kelompok IA di Dasbor (01 Pendidikan dan Kurikulum, 02 Penelitian, dst.) adalah pengelompokan dari paket IA, bukan kriteria DEPILAR. Contoh: IA-04 Penguji Eksternal ada di kelompok "Pendidikan dan Kurikulum", tetapi di borang ia menjadi bukti E.1 Aspek 2 (keterlibatan ahli eksternal dalam kurikulum), E.4 Penilaian dan Evaluasi, dan E.5. Kode elemen di bawah setiap nama IA di Dasbor menunjukkan elemen borang yang dibuktikannya.</li>
   </ul>
+  <h3>Draf IA (.docx) otomatis</h3>
+  <ul>
+   <li>Setiap kali kegiatan disimpan, aplikasi langsung menyusun <b>draf IA</b> dari templat resmi IA LAM DEPILAR (sesuai jenis IA dan prodi) yang diisi data kegiatan, dalam versi Indonesia dan English, siap diunduh.</li>
+   <li>Draf juga dapat dibuat kapan saja dari tombol <b>.docx</b> di daftar Kegiatan atau tombol <b>Draf IA (.docx)</b> di detail kegiatan.</li>
+   <li>Jumlah isian "[ … ]" yang masih kosong ditampilkan pada setiap draf. Lengkapi lewat "Ubah isian" lalu unduh ulang, atau lengkapi di Word sebelum ditandatangani para pihak.</li>
+  </ul>
   <h3>Pengisian dan keamanan data</h3>
   <ul>
    <li><b>Validasi formulir</b>: nama kegiatan wajib diisi dan bagian "…" pada nama baku harus dilengkapi; tanggal selesai tidak boleh sebelum tanggal mulai. Tombol Esc tidak menutup formulir yang belum disimpan — gunakan Simpan atau Batal.</li>
@@ -444,7 +450,7 @@ function renderList(){
  if(!$('#kIA').options.length){$('#kIA').innerHTML='<option value="">Semua</option>'+IA.map(i=>`<option value="${i.k}">IA-${i.k} ${esc(i.n)}</option>`).join('');$('#kST').innerHTML='<option value="">Semua</option><option value="late">Laporan terlambat</option>'+ST.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}
  const q=$('#q').value.toLowerCase().trim(),ts=$('#kTS').value,pd=$('#kPD').value,ia=$('#kIA').value,st=$('#kST').value;
  const L=filt(ts,pd).filter(x=>(!ia||x.ia===ia)&&(!st||(st==='late'?late(x):x.status===st))&&(!q||[x.nama,x.mitra,x.unitm,x.nomor,x.pic,x.negara].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.mulai||'').localeCompare(a.mulai||''));
- $('#klist').innerHTML=L.length?`<p class="hint">${L.length} kegiatan</p><div class="scroll"><table class="stack list"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>IA</th><th>Prodi</th><th>Mitra</th><th>Tahap</th><th>Bukti</th></tr></thead><tbody>`+L.map(x=>{const p=Math.round(prog(x)*100);return`<tr data-id="${esc(x.id)}"><td style="white-space:nowrap">${esc(fmt(x.mulai))}</td><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="hint">${esc(x.nomor||nomor(x))}</span>${late(x)?'<br><span class="late">Laporan terlambat</span>':''}</td><td>IA-${esc(x.ia)}</td><td>${esc(x.prodi)}</td><td>${esc(x.mitra)}${x.lingkup?'<br><span class="hint">'+esc(x.lingkup)+'</span>':''}</td><td>${pill(x.status)}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${p}%"></i></div><span class="hint" style="white-space:nowrap">${p}%</span></div></td></tr>`}).join('')+'</tbody></table></div>':'<div class="empty">Tidak ada kegiatan yang cocok dengan filter.</div>';
+ $('#klist').innerHTML=L.length?`<p class="hint">${L.length} kegiatan</p><div class="scroll"><table class="stack list"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>IA</th><th>Prodi</th><th>Mitra</th><th>Tahap</th><th>Bukti</th><th>Draf IA</th></tr></thead><tbody>`+L.map(x=>{const p=Math.round(prog(x)*100);return`<tr data-id="${esc(x.id)}"><td style="white-space:nowrap">${esc(fmt(x.mulai))}</td><td><b>${esc(x.nama||'(tanpa nama)')}</b><br><span class="hint">${esc(x.nomor||nomor(x))}</span>${late(x)?'<br><span class="late">Laporan terlambat</span>':''}</td><td>IA-${esc(x.ia)}</td><td>${esc(x.prodi)}</td><td>${esc(x.mitra)}${x.lingkup?'<br><span class="hint">'+esc(x.lingkup)+'</span>':''}</td><td>${pill(x.status)}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${p}%"></i></div><span class="hint" style="white-space:nowrap">${p}%</span></div></td><td><button type="button" data-draft="${esc(x.id)}" title="Susun draf IA (.docx) dari isian kegiatan ini">.docx</button></td></tr>`}).join('')+'</tbody></table></div>':'<div class="empty">Tidak ada kegiatan yang cocok dengan filter.</div>';
 }
 function renderCat(){
  $('#cat').innerHTML=IA.map(i=>`<article><h3>IA-${i.k} ${esc(i.n)}</h3><div class="hint">${esc(i.en)} · ${esc(i.p.map(p=>p===i.opt?p+' (opsional)':p).join(', '))}</div><p style="margin:8px 0 4px;font-size:14px"><b>Elemen DEPILAR:</b> ${depOf(i.k).concat(depOf(i.k).includes('A.2')?[]:['A.2']).map(k=>`<button class="tag" data-goel="${k}" title="${esc(DEL[k].n)}">${k}</button>`).join('')}</p><p class="hint" style="margin:2px 0">Kriteria umum (Daftar IA): ${esc(i.kr.join(', '))}</p><p style="margin:4px 0;font-size:14px"><b>Mitra tipikal:</b> ${esc(i.m)}</p><p style="margin:4px 0 10px;font-size:14px"><b>Luaran:</b> ${esc(i.l.join(', '))}</p>${canEdit()?`<button data-new="${i.k}">Catat kegiatan IA-${i.k}</button>`:''}</article>`).join('');
@@ -516,7 +522,7 @@ function drawForm(){
  $('#f_geoBtn').onclick=async()=>{const q=[$('#f_mitra').value,$('#f_negara').value].filter(Boolean).join(', ');if(!q){toast('Isi mitra/kota dulu');return}toast('Mencari koordinat…');const g=await geocode(q)||await geocode($('#f_negara').value);if(g){$('#f_geo').value=g.ll.join(', ');toast('Koordinat ditemukan; periksa di peta')}else toast('Tidak ditemukan; isi manual (klik kanan di Google Maps untuk menyalin koordinat)')};
  $('#f_kjs').onchange=()=>{const r=AI.rows.find(z=>z.id===$('#f_kjs').value);if(!r)return;const st=(id,v)=>{const e=$('#'+id);if(e&&!e.value&&v)e.value=v};st('f_mitra',r.mitra);if(r.lat&&r.lon)st('f_geo',r.lat+', '+r.lon);st('f_negara',[r.kota,r.negara].filter(Boolean).join(', '));st('f_rujuk',[r.dok,r.no?'No. '+r.no:'',r.tgl?'tanggal '+fmt(r.tgl):''].filter(Boolean).join(' '));const lg=$('#f_lingkup');if(lg&&!lg.value)lg.value=r.cc&&r.cc!=='ID'?'Internasional':'Nasional'};$('#f_mulai').onchange=()=>{grab();$('#f_nomor').placeholder=nomor(cur)};
  $('#fCan').onclick=()=>dlg.close();
- $('#fSave').onclick=()=>{grab();if(!cur.nama){$('#f_nama').focus();toast('Nama kegiatan wajib diisi');return}if(/…/.test(cur.nama)){$('#f_nama').focus();toast('Lengkapi bagian "…" pada nama kegiatan');return}if(cur.mulai&&cur.selesai&&cur.selesai<cur.mulai){$('#f_selesai').focus();toast('Tanggal selesai tidak boleh sebelum tanggal mulai');return}const it=JSON.parse(JSON.stringify(cur));dlg.close();commit(T=>{const k=T.items.findIndex(y=>y.id===it.id);if(k>=0)T.items[k]=it;else T.items.push(it)},'Kegiatan tersimpan')};
+ $('#fSave').onclick=()=>{grab();if(!cur.nama){$('#f_nama').focus();toast('Nama kegiatan wajib diisi');return}if(/…/.test(cur.nama)){$('#f_nama').focus();toast('Lengkapi bagian "…" pada nama kegiatan');return}if(cur.mulai&&cur.selesai&&cur.selesai<cur.mulai){$('#f_selesai').focus();toast('Tanggal selesai tidak boleh sebelum tanggal mulai');return}const it=JSON.parse(JSON.stringify(cur));dlg.close();commit(T=>{const k=T.items.findIndex(y=>y.id===it.id);if(k>=0)T.items[k]=it;else T.items.push(it)},'Kegiatan tersimpan').then(()=>{const sv=S.items.find(y=>y.id===it.id);if(sv)draftDialog(sv,true)})};
  if(ex)$('#fDel').onclick=()=>confirmBox('Hapus kegiatan "'+cur.nama+'"? Tindakan ini tidak dapat dibatalkan.',()=>{const id=cur.id;dlg.close();commit(T=>{T.items=T.items.filter(y=>y.id!==id)},'Kegiatan dihapus')});
 }
 function grab(){
@@ -542,10 +548,10 @@ function openDetail(x){
  <h3>Bukti &amp; luaran · ${p}%</h3><div class="bar" style="margin-bottom:8px"><i style="width:${p}%"></i></div>
  ${buktiList(x).map(b=>`<div class="chk">${(x.bukti||{})[b]?'☑':'☐'} ${esc(b)}</div>`).join('')}
  ${x.link&&/^https:\/\//.test(x.link)?`<p><a href="${esc(x.link)}" target="_blank" rel="noopener">Buka folder bukti</a> <span class="hint">${esc(x.link)}</span></p>`:(x.link?`<p class="hint">Tautan: ${esc(x.link)}</p>`:'')}`;
- $('#dF').innerHTML='<button type="button" id="fDocID">Unduh IA terisi (ID)</button><button type="button" id="fDocEN">EN</button><button type="button" id="fCopy">Salin isian IA</button><button type="button" id="fDup">Duplikat</button><span style="flex:1"></span><button type="button" id="fCan">Tutup</button><button type="button" class="pri" id="fEdit">Ubah</button>';
+ $('#dF').innerHTML='<button type="button" class="pri" id="fDocID">Draf IA (.docx)</button><button type="button" id="fDocEN" hidden>EN</button><button type="button" id="fCopy">Salin isian IA</button><button type="button" id="fDup">Duplikat</button><span style="flex:1"></span><button type="button" id="fCan">Tutup</button><button type="button" class="pri" id="fEdit">Ubah</button>';
  $('#fCan').onclick=()=>dlg.close();$('#fEdit').onclick=()=>openForm(x);
  $('#fDup').onclick=()=>{const c=JSON.parse(JSON.stringify(x));c.id='k'+Date.now().toString(36);c.nomor='';c.status='rencana';c.bukti={};c.prodi=x.prodi==='S1'&&i.p.includes('S2')?'S2':x.prodi;cur=c;drawForm()};
- $('#fDocID').onclick=()=>dlIA(x,'ID');$('#fDocEN').onclick=()=>dlIA(x,'EN');$('#fCopy').onclick=()=>copy(iaText(x),'Isian IA disalin; tempel ke tabel templat Word');
+ $('#fDocID').onclick=()=>draftDialog(x);$('#fDocEN').onclick=()=>draftDialog(x);$('#fCopy').onclick=()=>copy(iaText(x),'Isian IA disalin; tempel ke tabel templat Word');
  if(!canEdit()){$('#fEdit').remove();$('#fDup').remove()}
  if(!dlg.open)dlg.showModal();
 }
@@ -910,6 +916,20 @@ async function fillDocx(x,lang){
  return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
 window.__iamonFill=fillDocx;
+const docName=(x,lang)=>(x.nomor||nomor(x)).replace(/[\/\\:*?"<>|\[\]]+/g,'-').replace(/-+/g,'-')+'_'+lang+'.docx';
+let DRAFTURL=[];
+async function draftDialog(x,saved){
+ DRAFTURL.forEach(u=>URL.revokeObjectURL(u));DRAFTURL=[];
+ const i=IAM[x.ia];$('#dT').textContent=(saved?'Kegiatan tersimpan · ':'')+'Draf IA siap diunduh';
+ $('#dB').innerHTML='<p><b>'+esc(x.nama||'(tanpa nama)')+'</b><br><span class="hint">IA-'+esc(x.ia)+' '+esc(i.n)+' · '+esc(x.prodi)+' · '+esc(x.nomor||nomor(x))+'</span></p><div id="drfBox"><p class="hint">Menyusun draf IA dari templat resmi dan isian kegiatan…</p></div>';
+ $('#dF').innerHTML='<button type="button" id="drX">Tutup</button>'+(canEdit()?'<button type="button" id="drE">Ubah isian</button>':'');
+ $('#drX').onclick=()=>dlg.close();if($('#drE'))$('#drE').onclick=()=>openForm(S.items.find(y=>y.id===x.id)||x);
+ if(!dlg.open)dlg.showModal();
+ const out=[];
+ for(const lang of ['ID','EN']){try{const b=await fillDocx(x,lang);let kosong=0;try{const z=await JSZip.loadAsync(b);const t=(await z.file('word/document.xml').async('string')).replace(/<[^>]+>/g,'');kosong=(t.match(/\[[^\]]{0,80}\]/g)||[]).length}catch(_){}
+  const u=URL.createObjectURL(b);DRAFTURL.push(u);out.push({lang,u,nm:docName(x,lang),kosong,size:b.size})}catch(e){out.push({lang,err:e.message})}}
+ const box=$('#drfBox');if(!box||!dlg.open)return;
+ box.innerHTML='<div class="drf">'+out.map(o=>o.err?'<p class="late">'+(o.lang==='ID'?'Indonesia':'English')+': '+esc(o.err)+'</p>':'<a class="drfa" href="'+o.u+'" download="'+esc(o.nm)+'"><b>'+(o.lang==='ID'?'Unduh draf IA · Indonesia':'Download IA draft · English')+'</b><span>'+esc(o.nm)+' · '+Math.round(o.size/1024)+' KB'+(o.kosong?' · '+o.kosong+' isian [ … ] masih kosong':' · semua isian terisi')+'</span></a>').join('')+'</div><p class="hint">Draf disusun dari templat IA LAM DEPILAR dan data kegiatan ini. Bagian bertanda [ … ] belum ada datanya — lengkapi lewat "Ubah isian" lalu unduh ulang, atau lengkapi langsung di Word sebelum ditandatangani.</p>'}
 async function dlIA(x,lang){
  try{toast('Menyusun dokumen…');const b=await fillDocx(x,lang);const nm=(x.nomor||nomor(x)).replace(/[\/\\:*?"<>|\[\]]+/g,'-').replace(/-+/g,'-')+'_'+lang+'.docx';await download(nm,b,'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}catch(e){toast('Gagal: '+e.message)}
 }
@@ -944,7 +964,7 @@ const go=()=>{const t=location.hash.slice(1);const b=$(`#tabs button[data-t="${t
 $('#bAdd').onclick=()=>openForm();
 $('#dX').onclick=()=>dlg.close();
 dlg.addEventListener('cancel',e=>{if($('#fSave')){e.preventDefault();toast('Formulir belum disimpan — klik Simpan atau Batal')}});
-document.addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r&&!dlg.contains(r)){if(r.tagName==='A')e.preventDefault();const x=S.items.find(y=>y.id===r.dataset.id);if(x)openDetail(x)}const n=e.target.closest('[data-new]');if(n)openForm(null,n.dataset.new);const tp=e.target.closest('[data-tpl]');if(tp)dlTpl(tp.dataset.tpl);
+document.addEventListener('click',e=>{const dr=e.target.closest('[data-draft]');if(dr){e.stopPropagation();const x=S.items.find(y=>y.id===dr.dataset.draft);if(x)draftDialog(x);return}const r=e.target.closest('[data-id]');if(r&&!dlg.contains(r)){if(r.tagName==='A')e.preventDefault();const x=S.items.find(y=>y.id===r.dataset.id);if(x)openDetail(x)}const n=e.target.closest('[data-new]');if(n)openForm(null,n.dataset.new);const tp=e.target.closest('[data-tpl]');if(tp)dlTpl(tp.dataset.tpl);
  const as=e.target.closest('[data-asp]');if(as&&!dlg.contains(as)){aspDialog(as.dataset.asp);return}
  const dl=e.target.closest('[data-dl]');if(dl&&!dlg.contains(dl)){listDialog(dl.dataset.dl);return}
  const kr=e.target.closest('[data-kr]');if(kr){DKR=kr.dataset.kr;renderDep()}
