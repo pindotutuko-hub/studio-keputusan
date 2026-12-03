@@ -179,6 +179,9 @@ table.er tr.pri td{background:light-dark(#fbeee6,#3a261c)}
    <div><h2>Cakupan 18 jenis IA</h2><p class="hint" style="margin:-6px 0 10px">Angka = jumlah kegiatan; klik sel atau nama IA untuk melihat, mengubah, atau menambah kegiatan. Sel bergaris = belum ada kegiatan (celah bukti). Sel abu "–" = jenis IA tidak berlaku untuk prodi itu.</p><div class="scroll"><table class="mx" id="mx"></table></div></div>
    <div><h2>Perlu tindakan</h2><div id="todo"></div><h2 style="margin-top:22px">Tahapan</h2><div id="stg"></div></div>
   </div>
+  <h2 style="margin-top:26px">Cakupan aspek borang DEPILAR</h2>
+  <p class="hint" id="aspNote" style="margin:-6px 0 10px"></p>
+  <div class="scroll"><table class="mx asp" id="aspMx"></table></div>
  </section>
 
  <section class="panel" id="p-borang">
@@ -188,7 +191,7 @@ table.er tr.pri td{background:light-dark(#fbeee6,#3a261c)}
    <details class="lc"><summary>2 · Skor total dan status akreditasi</summary><p class="hint">Skor total = Σ (skor elemen × bobot), maksimum 400.</p><table id="depSt"></table></details>
    <details class="lc"><summary>3 · Syarat perlu Terakreditasi Unggul</summary><ul id="depSp" class="prose"></ul></details>
   </div>
-  <div class="dtools"><div class="seg" role="group" aria-label="Jenjang"><button data-dj="S1" class="on">S1 Sarjana</button><button data-dj="S2">S2 Magister</button></div><div style="flex:1;min-width:200px"><label for="depQ" class="sr">Cari elemen</label><input id="depQ" type="search" placeholder="Cari elemen, aspek, atau kata kunci (mis. praktisi, mitra, magang)"></div></div>
+  <div class="dtools"><div style="width:200px"><label for="bTS" class="sr">Tahun akademik</label><select id="bTS" title="Sama dengan pilihan tahun di Dasbor"></select></div><div class="seg" role="group" aria-label="Jenjang"><button data-dj="S1" class="on">S1 Sarjana</button><button data-dj="S2">S2 Magister</button></div><div style="flex:1;min-width:200px"><label for="depQ" class="sr">Cari elemen</label><input id="depQ" type="search" placeholder="Cari elemen, aspek, atau kata kunci (mis. praktisi, mitra, magang)"></div></div>
   <div class="krnav" id="depKr"></div>
   <div id="depEl"></div>
   <p class="hint" id="depNote" style="margin-top:14px"></p>
@@ -287,6 +290,11 @@ table.er tr.pri td{background:light-dark(#fbeee6,#3a261c)}
    <li><b>Laporan terlambat</b>: tahap belum Selesai, butir laporan belum dicentang, dan hari ini melewati tanggal selesai ditambah batas laporan (baku 14 hari, dapat diubah per kegiatan; templat IA mengosongkan angka ini, jadi isi sesuai kesepakatan).</li>
    <li><b>Celah cakupan</b>: jenis IA yang berlaku untuk prodi tetapi belum memiliki kegiatan pada tahun akademik terpilih.</li>
    <li><b>Tahun akademik</b> dihitung dari tanggal mulai: Agustus–Juli. Semester gasal Agustus–Januari, genap Februari–Juli. Sesuaikan bila kalender akademik UNMER berbeda.</li>
+  </ul>
+  <h3>Dasbor dan Borang DEPILAR selalu sinkron</h3>
+  <ul>
+   <li>Pilihan <b>tahun akademik</b> dan <b>prodi</b> di Dasbor juga berlaku di tab Borang DEPILAR (dan sebaliknya). Angka kegiatan pada chip IA dan pada setiap elemen borang dihitung dari filter yang sama dengan Dasbor. Pilih "Semua tahun" untuk menghitung seluruh kegiatan; kegiatan yang tanggal mulainya belum diisi hanya terhitung pada "Semua tahun".</li>
+   <li>Tabel <b>Cakupan aspek borang DEPILAR</b> di Dasbor memuat 30 elemen dengan kolom Aspek 1–4, Data kuantitatif, dan Pelampauan. Angka = jumlah kegiatan IA yang menjadi bukti aspek itu. Klik sel untuk melihat bunyi aspek, jenis IA pendukung beserta alasannya, dan daftar kegiatannya; klik nama elemen untuk membukanya di tab Borang. Sel "–" berarti aspek itu dibuktikan lewat dokumen prodi lain, bukan kegiatan IA.</li>
   </ul>
   <h3>Pengisian dan keamanan data</h3>
   <ul>
@@ -421,7 +429,7 @@ function renderDash(){
  for(const i of [...IA].sort((a,b)=>a.f.localeCompare(b.f)||a.k.localeCompare(b.k))){
   if(i.f!==fol){fol=i.f;h+=`<tr class="grp"><td colspan="3">${esc(fol)} ${esc(FOL[fol])}</td></tr>`}
   h+=`<tr><td><button class="lnk" data-dl="ia:${i.k}:"><b>IA-${i.k}</b> ${esc(i.n)}</button></td>`+['S1','S2'].map(p=>{if(!i.p.includes(p))return'<td class="c na">–</td>';if(pd&&p!==pd)return'<td class="c na">·</td>';const n=L.filter(x=>x.ia===i.k&&x.prodi===p).length;return`<td class="c ${cls(n)} cl" data-dl="ia:${i.k}:${p}" title="${n} kegiatan IA-${i.k} ${p}${i.opt===p?' (opsional)':''} · klik untuk melihat/menambah">${n}${i.opt===p?'<span class="hint">*</span>':''}</td>`}).join('')+'</tr>'}
- $('#mx').innerHTML=h+'</tbody>';
+ $('#mx').innerHTML=h+'</tbody>';renderAspDash();
  const todo=[];
  for(const x of L){if(late(x))todo.push([0,x,'Laporan terlambat sejak '+fmt(due(x))]);else if(x.status!=='selesai'&&due(x)&&due(x)>=today()&&(x.selesai||x.mulai)&&(x.selesai||x.mulai)<=today())todo.push([1,x,'Laporan jatuh tempo '+fmt(due(x))]);else if(x.status==='rencana'&&x.mulai&&x.mulai<=addDays(today(),14))todo.push([2,x,'IA belum ditandatangani, mulai '+fmt(x.mulai)]);else if(x.status==='selesai'&&prog(x)<1)todo.push([3,x,'Selesai, bukti baru '+Math.round(prog(x)*100)+'%'])}
  todo.sort((a,b)=>a[0]-b[0]);
@@ -624,31 +632,55 @@ async function loadAipt(){if(!SV){AI={ok:false,msg:'Data kerja sama AIPT 4.1 han
 const nn=s=>String(s||'').toLowerCase().replace(/\b(universitas|university|pt|cv|tbk|persero|the|of)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 function sameMitra(a,b){a=nn(a);b=nn(b);if(!a||!b)return false;return a===b||(a.length>7&&b.includes(a))||(b.length>7&&a.includes(b))}
 const kjsAktif=r=>!r.akhir||r.akhir>=today();
+const curTS=()=>{const e=$('#fTS');return e?e.value:''};
+const tsLbl=t=>t?'TA '+t:'semua tahun';
 function itemsFor(pd,ts){return S.items.filter(x=>(!pd||x.prodi===pd)&&(!ts||ta(x.mulai)===ts))}
 // ---- borang tab ----
-function chipIA(k,pd){const n=itemsFor(pd,'').filter(x=>x.ia===k).length;return`<button class="iac${n?'':' zero'}" data-goia="${k}" title="${esc(IAM[k].n)} · ${n} kegiatan tercatat (${pd})">IA-${k}<b>${n}</b></button>`}
+function chipIA(k,pd){const ts=curTS(),n=itemsFor(pd,ts).filter(x=>x.ia===k).length;return`<button class="iac${n?'':' zero'}" data-goia="${k}" title="${esc(IAM[k].n)} · ${n} kegiatan tercatat (${pd}, ${tsLbl(ts)})">IA-${k}<b>${n}</b></button>`}
+// ---- aspek borang di dasbor (memakai filter tahun & prodi yang sama dengan Borang) ----
+function aspList(e){const o=e.a.map((t,i)=>({ref:'a'+(i+1),col:'a'+(i+1),l:'Aspek '+(i+1),t}));const qs=String(e.q||'');const qp=qs==='Tidak ada'?[]:qs.split(/\s*\(\d\)\s*/).filter(Boolean);qp.slice(1).forEach((t,i)=>o.push({ref:'q'+(i+1),col:'q',l:'Data kuantitatif ('+(i+1)+')',t}));o.push({ref:'x',col:'x',l:'Pelampauan (skor 4)',t:e.x});return o}
+function aspItems(e,col,ts,pd){const M=elIA(e.k).filter(m=>col==='q'?/^q[1-9]/.test(m.ref):m.ref===col);const ks=new Set(M.map(m=>m.ia));return{M,ks,its:filt(ts,pd).filter(x=>ks.has(x.ia))}}
+const ASPC=[['a1','A1'],['a2','A2'],['a3','A3'],['a4','A4'],['q','Kuant.'],['x','Pelampauan']];
+function renderAspDash(){const tb=$('#aspMx');if(!tb)return;const ts=$('#fTS').value,pd=$('#fPD').value;
+ $('#aspNote').innerHTML='Angka = jumlah kegiatan IA '+(pd||'S1 + S2')+' ('+esc(tsLbl(ts))+') yang menjadi bukti aspek itu — dihitung sama seperti tab Borang DEPILAR. <b>Klik sel</b> untuk penjelasan aspek, jenis IA pendukung, dan daftar kegiatannya. Sel "–" = aspek tidak dibuktikan lewat kegiatan IA (bukti dari dokumen prodi lain).';
+ const cls=n=>n===0?'c0':n===1?'c1':n<4?'c2':'c3';let h='<thead><tr><th>Elemen</th>'+ASPC.map(c=>'<th class="n">'+c[1]+'</th>').join('')+'</tr></thead><tbody>',kr='';
+ for(const e of DEP.E){if(e.c!==kr){kr=e.c;h+='<tr class="grp"><td colspan="'+(ASPC.length+1)+'">'+esc(kr)+' '+esc(DEP.K[kr])+'</td></tr>'}
+  const al=aspList(e);h+='<tr><td><button class="lnk" data-goel="'+esc(e.k)+'" title="Buka elemen di tab Borang DEPILAR"><b>'+esc(e.k)+'</b> '+esc(e.n)+'</button></td>'+ASPC.map(([c])=>{if(!al.some(a=>a.col===c))return'<td class="c na">·</td>';const r=aspItems(e,c,ts,pd);if(!r.ks.size)return'<td class="c na cl" data-asp="'+esc(e.k)+'|'+c+'" title="Klik untuk penjelasan">–</td>';const n=r.its.length;return'<td class="c '+cls(n)+' cl" data-asp="'+esc(e.k)+'|'+c+'" title="'+n+' kegiatan · klik untuk penjelasan">'+n+'</td>'}).join('')+'</tr>'}
+ tb.innerHTML=h+'</tbody>'}
+function aspDialog(key){const [ek,c]=key.split('|'),e=DEP.E.find(x=>x.k===ek);if(!e)return;const ts=$('#fTS').value,pd=$('#fPD').value;const al=aspList(e).filter(a=>a.col===c),r=aspItems(e,c,ts,pd);
+ const why=[...new Map(r.M.filter(m=>m.ref!=='q1'||e.k!=='A.2').map(m=>[m.ia+m.ref,m])).values()].sort((a,b)=>a.ia.localeCompare(b.ia));
+ const pds=pd?[pd]:['S1','S2'],bi=x=>x==='S2'?1:0;
+ $('#dT').textContent=e.k+' '+e.n+' · '+(c==='q'?'Data kuantitatif':c==='x'?'Pelampauan standar':'Aspek '+c.slice(1));
+ $('#dB').innerHTML='<p class="hint">Kriteria '+esc(e.c)+' '+esc(DEP.K[e.c])+' · bobot '+pds.map(x=>x+' '+e.b[bi(x)]).join(', ')+' · filter: '+esc(pd||'S1 + S2')+', '+esc(tsLbl(ts))+'</p>'
+ +'<h4>Bunyi aspek (IAPS DEPILAR 1.0)</h4><ol class="asp">'+al.map(a=>'<li>'+(al.length>1||c==='q'?'<b>'+esc(a.l)+'.</b> ':'')+esc(a.t)+'</li>').join('')+'</ol>'
+ +(why.length?'<h4>Jenis IA yang dapat menjadi bukti</h4><ul class="why">'+why.map(m=>{const n=r.its.filter(x=>x.ia===m.ia).length;return'<li><b>IA-'+esc(m.ia)+' '+esc(IAM[m.ia].n)+'</b> <span class="tag">'+esc(refLbl(m.ref))+'</span> '+esc(m.why)+' <span class="hint">· '+n+' kegiatan</span></li>'}).join('')+'</ul><p class="hint">Keterkaitan IA dengan aspek disusun aplikasi ini sebagai panduan, bukan ketetapan LAM DEPILAR.</p>':'<p>Aspek ini tidak dibuktikan lewat kegiatan IA. Buktinya berasal dari dokumen prodi lain (mis. dokumen kurikulum, SK, laporan internal).</p>')
+ +(why.length?'<h4>Kegiatan tercatat ('+r.its.length+')</h4>'+(r.its.length?'<ul class="why">'+r.its.slice().sort((p,q)=>(q.mulai||'').localeCompare(p.mulai||'')).map(x=>'<li><a href="#" data-ldet="'+esc(x.id)+'">'+esc(x.nama||'(tanpa nama)')+'</a> <span class="hint">IA-'+esc(x.ia)+' · '+esc(x.prodi)+' · '+esc(fmt(x.mulai)||'tanggal belum diisi')+' · '+esc(STM[x.status]||'')+'</span></li>').join('')+'</ul>':'<p class="hint">Belum ada kegiatan pada filter ini — celah bukti. Tambahkan kegiatan dari salah satu jenis IA di atas.</p>'):'');
+ $('#dF').innerHTML='<button type="button" id="aX">Tutup</button><button type="button" class="pri" data-goel="'+esc(e.k)+'">Buka elemen di Borang ›</button>';$('#aX').onclick=()=>dlg.close();
+ $('#dB').onclick=ev=>{const d=ev.target.closest('[data-ldet]');if(!d)return;ev.preventDefault();const x=S.items.find(y=>y.id===d.dataset.ldet);if(x)openDetail(x)};if(!dlg.open)dlg.showModal()}
 function renderDep(){
  const box=$('#depEl');if(!box)return;
+ {const f=$('#fTS'),b=$('#bTS');if(f&&b){b.innerHTML=f.innerHTML;b.value=f.value}}
+ $$('[data-dj]').forEach(b=>b.classList.toggle('on',b.dataset.dj===DJ));
  $('#depSk').innerHTML=DEP.SK.map(s=>`<tr><td class="n"><span class="sk sk${s.n}">${s.n}</span></td><td><b>${esc(s.l)}</b><br><span class="hint">${esc(s.d)}</span></td></tr>`).join('');
  $('#depSt').innerHTML=DEP.ST.map(s=>`<tr><td class="n" style="white-space:nowrap">${esc(s.r)}<br><span class="hint">${esc(s.p)}</span></td><td><b>${esc(s.s)}</b> · ${esc(s.y)}<br><span class="hint">${esc(s.m)}</span></td></tr>`).join('');
  $('#depSp').innerHTML=KC.map(c=>`<li><b>${c}</b> ${esc(DEP.K[c])}: minimal satu elemen skor 4 (pelampauan)${(DEP.SP[c]||[]).map(t=>'; '+esc(t)).join('')}</li>`).join('');
  $('#depKr').innerHTML=`<button class="kc${DKR?'':' on'}" data-kr="">Semua</button>`+KC.map(c=>{const b=DEP.E.filter(e=>e.c===c).reduce((a,e)=>a+e.b[DJ==='S2'?1:0],0);return`<button class="kc${DKR===c?' on':''}" data-kr="${c}"><b>${c}</b> ${esc(DEP.K[c])} <span class="hint">${b}</span></button>`}).join('');
  const bi=DJ==='S2'?1:0,q=DQ.toLowerCase(),sb=(AI.borang||{})[DJ.toLowerCase()]||null;
  const list=DEP.E.filter(e=>(!DKR||e.c===DKR)&&(!q||JSON.stringify(e).toLowerCase().includes(q)));
- box.innerHTML=list.length?list.map(e=>{const M=elIA(e.k),its=itemsFor(DJ,'').filter(x=>M.some(m=>m.ia===x.ia)),sel=its.filter(x=>x.status==='selesai').length;
+ box.innerHTML=list.length?list.map(e=>{const M=elIA(e.k),its=itemsFor(DJ,curTS()).filter(x=>M.some(m=>m.ia===x.ia)),sel=its.filter(x=>x.status==='selesai').length;
   const byRef=r=>[...new Set(M.filter(m=>m.ref===r).map(m=>m.ia))].sort();
   const chips=r=>{const ks=byRef(r);return ks.length?`<div class="chips">${ks.map(k=>chipIA(k,DJ)).join('')}</div>`:''};
   const qs=String(e.q||'');const qParts=qs==='Tidak ada'?[]:qs.split(/\s*\(\d\)\s*/).filter(Boolean);
   const sk=sb&&sb.elemen&&sb.elemen[e.k]&&sb.elemen[e.k].skor!=null?sb.elemen[e.k].skor:null;
   const lks=[...new Set(M.map(m=>m.lk).filter(Boolean))];
   const why=[...new Map(M.filter(m=>m.ref!=='q1'||e.k!=='A.2').map(m=>[m.ia+m.ref,m])).values()].sort((a,b)=>a.ia.localeCompare(b.ia));
-  return`<details class="el" id="el-${e.k.replace('.','-')}"><summary><span class="ek k${e.c}">${e.k}</span><span class="en">${esc(e.n)}</span><span class="eb" title="Bobot elemen untuk ${DJ==='S2'?'Magister':'Sarjana'} (total 100)"><i style="width:${e.b[bi]*8}%"></i>${e.b[bi]}</span><span class="ec" title="Kegiatan IA ${DJ} yang mendukung elemen ini">${its.length} kegiatan${sel?' · '+sel+' selesai':''}</span>${sk!=null?`<span class="sk sk${sk}" title="Skor mandiri dari Simulasi Borang (Portal Akreditasi)">${sk}</span>`:''}</summary>
+  return`<details class="el" id="el-${e.k.replace('.','-')}"><summary><span class="ek k${e.c}">${e.k}</span><span class="en">${esc(e.n)}</span><span class="eb" title="Bobot elemen untuk ${DJ==='S2'?'Magister':'Sarjana'} (total 100)"><i style="width:${e.b[bi]*8}%"></i>${e.b[bi]}</span><span class="ec" title="Kegiatan IA ${DJ} (${tsLbl(curTS())}) yang mendukung elemen ini">${its.length} kegiatan${sel?' · '+sel+' selesai':''}</span>${sk!=null?`<span class="sk sk${sk}" title="Skor mandiri dari Simulasi Borang (Portal Akreditasi)">${sk}</span>`:''}</summary>
   <div class="eb2"><p>${esc(e.p)}</p><ol class="asp">${e.a.map((a,i)=>`<li>${esc(a)}${chips('a'+(i+1))}</li>`).join('')}</ol>
   ${qParts.length?`<h4>Data kuantitatif</h4><p class="hint">${esc(qParts[0].replace(/:$/,''))}</p><ol class="asp">${qParts.slice(1).map((t,i)=>`<li>${esc(t)}${chips('q'+(i+1))}</li>`).join('')}</ol>`:''}
   <h4>Pelampauan standar (skor 4)</h4><p>${esc(e.x)}</p>${chips('x')}
   ${lks.length?`<h4>Tabel LKPS terkait</h4><div class="chips">${lks.map(l=>LKM[l]?`<button class="lkc" data-lk="${esc(l)}">Tabel ${esc(l)} ${esc(LKM[l].j)}</button>`:'').join('')}</div>`:''}
   ${why.length?`<h4>Uraian: bagaimana kegiatan IA menjadi bukti</h4><ul class="why">${why.map(m=>`<li><b>IA-${m.ia} ${esc(IAM[m.ia].n)}</b> <span class="tag">${esc(refLbl(m.ref))}</span> ${esc(m.why)}</li>`).join('')}</ul>`:'<p class="hint">Belum ada jenis IA yang dikaitkan dengan elemen ini; bukti elemen ini berasal dari dokumen prodi lain.</p>'}
-  ${its.length?`<h4>Kegiatan ${DJ} tercatat</h4><ul class="why">${its.slice(0,8).map(x=>`<li><a href="#" data-id="${esc(x.id)}">${esc(x.nama||'(tanpa nama)')}</a> <span class="hint">IA-${esc(x.ia)} · ${esc(fmt(x.mulai))} · ${esc(STM[x.status])}</span></li>`).join('')}</ul>${its.length>8?`<p class="hint">+${its.length-8} kegiatan lain</p>`:''}`:''}
+  ${its.length?`<h4>Kegiatan ${DJ} tercatat · ${tsLbl(curTS())}</h4><ul class="why">${its.slice(0,8).map(x=>`<li><a href="#" data-id="${esc(x.id)}">${esc(x.nama||'(tanpa nama)')}</a> <span class="hint">IA-${esc(x.ia)} · ${esc(fmt(x.mulai)||'tanggal belum diisi')} · ${esc(STM[x.status])}</span></li>`).join('')}</ul>${its.length>8?`<p class="hint">+${its.length-8} kegiatan lain</p>`:''}`:''}
   </div></details>`}).join(''):'<div class="empty">Tidak ada elemen yang cocok.</div>';
  $('#depNote').textContent='Sumber rumusan: '+DEP.src+'. Bobot ditampilkan untuk '+(DJ==='S2'?'Akademik — Magister':'Akademik — Sarjana')+'. '+(sb?'Skor mandiri diambil dari Simulasi Borang LAM DEPILAR di Portal Akreditasi.':(AI.ok?'Skor mandiri Simulasi Borang '+DJ+' belum diisi di Portal Akreditasi.':''));
 }
@@ -908,14 +940,16 @@ $('#bAdd').onclick=()=>openForm();
 $('#dX').onclick=()=>dlg.close();
 dlg.addEventListener('cancel',e=>{if($('#fSave')){e.preventDefault();toast('Formulir belum disimpan — klik Simpan atau Batal')}});
 document.addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r&&!dlg.contains(r)){if(r.tagName==='A')e.preventDefault();const x=S.items.find(y=>y.id===r.dataset.id);if(x)openDetail(x)}const n=e.target.closest('[data-new]');if(n)openForm(null,n.dataset.new);const tp=e.target.closest('[data-tpl]');if(tp)dlTpl(tp.dataset.tpl);
+ const as=e.target.closest('[data-asp]');if(as&&!dlg.contains(as)){aspDialog(as.dataset.asp);return}
  const dl=e.target.closest('[data-dl]');if(dl&&!dlg.contains(dl)){listDialog(dl.dataset.dl);return}
  const kr=e.target.closest('[data-kr]');if(kr){DKR=kr.dataset.kr;renderDep()}
- const dj=e.target.closest('[data-dj]');if(dj){DJ=dj.dataset.dj;$$('[data-dj]').forEach(b=>b.classList.toggle('on',b===dj));renderDep()}
+ const dj=e.target.closest('[data-dj]');if(dj){DJ=dj.dataset.dj;$('#fPD').value=DJ;renderDash();renderDep()}
  const lk=e.target.closest('[data-lk]');if(lk)lkDialog(lk.dataset.lk);
  const gi=e.target.closest('[data-goia]');if(gi){e.preventDefault();$('#kIA').value=gi.dataset.goia;$('#kPD').value=DJ;$('#kTS').value='';$('#q').value='';renderList();$('#tabs button[data-t="kegiatan"]').click()}
  const ge=e.target.closest('[data-goel]');if(ge){e.preventDefault();if(dlg.open)dlg.close();DKR='';DQ='';$('#depQ').value='';renderDep();$('#tabs button[data-t="borang"]').click();const el=$('#el-'+ge.dataset.goel.replace('.','-'));if(el){el.open=true;el.scrollIntoView({block:'start'})}}
 });
-['#fTS','#fPD'].forEach(s=>$(s).onchange=renderDash);
+['#fTS','#fPD'].forEach(s=>$(s).onchange=()=>{const p=$('#fPD').value;if(p)DJ=p;renderDash();renderDep()});
+$('#bTS').onchange=e=>{$('#fTS').value=e.target.value;renderDash();renderDep()};
 ['#kTS','#kPD','#kIA','#kST'].forEach(s=>$(s).onchange=renderList);$('#q').oninput=renderList;
 $('#rTS').onchange=e=>{RK.ts=e.target.value;renderRekap()};$('#rPD').onchange=e=>{RK.pd=e.target.value;renderRekap()};$('#rCSV').onclick=()=>download('rekap-tahunan-IA-'+(RK.ts||'').replace('/','-')+'.csv',rekapCSV(),'text/csv;charset=utf-8');$('#rCopy').onclick=()=>copy(rekapCSV().slice(1),'Rekap disalin');$('#pTS').onchange=e=>{PF.ts=e.target.value;renderPeta()};$('#mapFs').onclick=()=>{const w=$('#mapBox').parentNode;w.classList.toggle('fs');$('#mapFs').textContent=w.classList.contains('fs')?'Tutup layar penuh':'Layar penuh';setTimeout(()=>MAP&&MAP.invalidateSize(),60)};$('#pPD').onchange=e=>{PF.pd=e.target.value;renderPeta()};$('#pKeg').onchange=e=>{PF.keg=e.target.checked;renderPeta()};$('#pDoc').onchange=e=>{PF.doc=e.target.checked;renderPeta()};$('#mapList').onclick=e=>{const t=e.target.closest('[data-pt]');if(t&&window.__pts&&MAP){const m=window.__pts[+t.dataset.pt];if(m){MAP.setView(m.getLatLng(),Math.max(MAP.getZoom(),11));m.openPopup()}}};$('#depQ').oninput=e=>{DQ=e.target.value;renderDep()};$('#aTS').onchange=renderAna;$('#aCk').onchange=renderAna;$('#aPD').onchange=renderAna;
 $('#bSet').onclick=()=>{const v={k1:$('#sK1').value.trim(),k2:$('#sK2').value.trim(),kp1:$('#sKp1').value.trim(),kp2:$('#sKp2').value.trim(),dek:$('#sDek').value.trim(),dir:$('#sDir').value.trim(),batas:+$('#sBL').value||14};commit(T=>{T.settings=v},'Pengaturan tersimpan')};
