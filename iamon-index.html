@@ -88,7 +88,7 @@ legend{font-weight:700;padding:0 6px;font-size:15px}
 .cat h3{margin:0 0 4px}
 .tag{display:inline-block;font-size:12px;background:var(--soft);border-radius:6px;padding:2px 7px;margin:2px 3px 0 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-.toast.on{opacity:1}
+.toast.on{opacity:1}.toast.on a{pointer-events:auto}
 .prose{max-width:760px}.prose li{margin:4px 0}
 footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line)}
 .scroll{overflow-x:auto}
@@ -911,6 +911,7 @@ async function dlIA(x,lang){
  try{toast('Menyusun dokumen…');const b=await fillDocx(x,lang);const nm=(x.nomor||nomor(x)).replace(/[\/\\:*?"<>|\[\]]+/g,'-').replace(/-+/g,'-')+'_'+lang+'.docx';await download(nm,b,'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}catch(e){toast('Gagal: '+e.message)}
 }
 async function dlTpl(name){
+ if(SV){const a=document.createElement('a');a.href='templat/'+encodeURIComponent(name);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Mengunduh '+name+' …');return}
  try{const r=await fetch('templat/'+name,{credentials:'same-origin'});if(!r.ok)throw new Error(SV?r.status:'hanya tersedia di versi pindotutuko.id/khusus/monitoring-ia');await download(name,await r.blob(),'application/octet-stream')}catch(e){toast('Templat tidak dapat diunduh: '+e.message)}
 }
 function renderTpl(){
@@ -929,7 +930,8 @@ function csv(){
 async function download(name,data,type){
  const d=await (window.claude?claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
  if(d){try{await d.save({filename:name,data});toast('Berkas disiapkan');return}catch(e){toast('Unduhan dibatalkan');return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+ const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ const e=$('#toast');const host=dlg.open?dlg:document.body;if(e.parentNode!==host)host.appendChild(e);e.textContent='Unduhan '+name+' dimulai. Bila tidak muncul, ';const l=document.createElement('a');l.href=u;l.download=name;l.textContent='klik di sini';l.style.cssText='color:inherit;font-weight:700;text-decoration:underline';e.appendChild(l);e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),9000);setTimeout(()=>URL.revokeObjectURL(u),120000);
 }
 const stamp=()=>today().replace(/-/g,'');
 
