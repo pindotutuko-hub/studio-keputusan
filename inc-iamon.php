@@ -244,6 +244,17 @@ function pt_iamon_api( $ep ) {
 		$geo  = ( isset( $in['lat'], $in['lon'] ) && is_numeric( $in['lat'] ) && is_numeric( $in['lon'] ) && abs( $in['lat'] ) <= 90 && abs( $in['lon'] ) <= 180 ) ? array( (float) $in['lat'], (float) $in['lon'] ) : null;
 		pt_iamon_json( pt_iamon_aipt_setunit( $ids, $unit, $geo ) );
 	}
+	if ( 'aipt-tambah' === $ep && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			pt_iamon_json( array( 'error' => 'Khusus administrator.' ), 403 );
+		}
+		$nonce = isset( $_SERVER['HTTP_X_PT_NONCE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_PT_NONCE'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'pt_iamon' ) ) {
+			pt_iamon_json( array( 'error' => 'Sesi kedaluwarsa.' ), 403 );
+		}
+		$in = json_decode( (string) file_get_contents( 'php://input' ), true );
+		pt_iamon_json( pt_iamon_aipt_tambah( isset( $in['rows'] ) && is_array( $in['rows'] ) ? array_slice( $in['rows'], 0, 50 ) : array() ) );
+	}
 	/* Pemasangan berkas aplikasi oleh administrator (index.html dan templat .docx, daftar putih). */
 	if ( 'pasang' === $ep && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -413,9 +424,112 @@ function pt_iamon_aipt( $semua = false ) {
 }
 
 function pt_iamon_aipt_setunit( $ids, $unit, $geo = null ) {
-	$f = pt_iamon_aipt_file();
-	if ( '' === $f || ! $ids || ( '' === $unit && ! $geo ) ) {
+	if ( ! $ids || ( '' === $unit && ! $geo ) ) {
 		return array( 'ok' => false, 'error' => 'Data atau parameter tidak lengkap.' );
+	}
+	return pt_iamon_aipt_ubah(
+		function ( $k ) use ( $ids, $unit, $geo ) {
+			$n = 0;
+			foreach ( $k->rows as $r ) {
+				if ( is_object( $r ) && isset( $r->id ) && in_array( (string) $r->id, $ids, true ) ) {
+					if ( '' !== $unit ) {
+						$r->unit = $unit;
+					}
+					if ( $geo ) {
+						$r->lat = $geo[0];
+						$r->lon = $geo[1];
+					}
+					$n++;
+				}
+			}
+			return array( $n, array() );
+		}
+	);
+}
+
+/* Menambah dokumen kerja sama baru ke data AIPT 4.1 (lewati bila mitra+jenis+tanggal sudah ada). */
+function pt_iamon_aipt_tambah( $rows ) {
+	$jenis_ok = array( 'Perguruan Tinggi', 'DUDI', 'Pemerintah', 'Sekolah', 'Rumah Sakit', 'Lembaga/Asosiasi', 'Lainnya' );
+	$bersih   = array();
+	foreach ( (array) $rows as $x ) {
+		if ( ! is_array( $x ) ) {
+			continue;
+		}
+		$t   = function ( $k, $max = 300 ) use ( $x ) {
+			return isset( $x[ $k ] ) ? mb_substr( sanitize_text_field( (string) $x[ $k ] ), 0, $max ) : '';
+		};
+		$tgl = $t( 'tgl', 10 );
+		$akh = $t( 'akhir', 10 );
+		$dok = $t( 'dok', 10 );
+		if ( '' === $t( 'mitra' ) || ! in_array( $dok, array( 'MoU', 'MoA', 'PKS', 'IA' ), true ) || ! preg_match( '/^\d{4}-\d\d-\d\d$/', $tgl ) || ( '' !== $akh && ! preg_match( '/^\d{4}-\d\d-\d\d$/', $akh ) ) ) {
+			continue;
+		}
+		$neg = $t( 'negara', 80 );
+		$cc  = strtoupper( $t( 'cc', 2 ) );
+		$r   = array(
+			'id'     => 'K' . strtolower( wp_generate_password( 7, false ) ),
+			'mitra'  => $t( 'mitra' ),
+			'jenis'  => in_array( $t( 'jenis', 40 ), $jenis_ok, true ) ? $t( 'jenis', 40 ) : 'Lainnya',
+			'negara' => $neg,
+			'cc'     => $cc,
+			'kota'   => $t( 'kota', 80 ),
+			'unit'   => $t( 'unit', 120 ),
+			'ln'     => ( '' !== $neg && 'Indonesia' !== $neg ),
+			'dok'    => $dok,
+			'no'     => $t( 'no', 120 ),
+			'tgl'    => $tgl,
+			'akhir'  => $akh,
+			'bidang' => $t( 'bidang', 300 ),
+			'sumber' => 'Monitoring IA: ' . ( '' !== $t( 'berkas' ) ? $t( 'berkas' ) : 'entri manual' ),
+			'ocr'    => array( 'berkas' => $t( 'berkas' ), 'at' => gmdate( 'c' ), 'by' => wp_get_current_user()->display_name ),
+		);
+		if ( isset( $x['lat'], $x['lon'] ) && is_numeric( $x['lat'] ) && is_numeric( $x['lon'] ) && abs( $x['lat'] ) <= 90 && abs( $x['lon'] ) <= 180 ) {
+			$r['lat'] = (float) $x['lat'];
+			$r['lon'] = (float) $x['lon'];
+			$r['geo'] = 'OSM kota';
+		}
+		$bersih[] = $r;
+	}
+	if ( ! $bersih ) {
+		return array( 'ok' => false, 'error' => 'Tidak ada dokumen yang valid (mitra, jenis MoU/MoA/PKS/IA, tanggal wajib).' );
+	}
+	return pt_iamon_aipt_ubah(
+		function ( $k ) use ( $bersih ) {
+			$key = function ( $m, $d, $t ) {
+				return strtolower( preg_replace( '/\s+/', ' ', trim( (string) $m ) ) ) . '|' . $d . '|' . $t;
+			};
+			$ada = array();
+			foreach ( $k->rows as $r ) {
+				if ( is_object( $r ) ) {
+					$ada[ $key( isset( $r->mitra ) ? $r->mitra : '', isset( $r->dok ) ? $r->dok : '', isset( $r->tgl ) ? $r->tgl : '' ) ] = isset( $r->id ) ? (string) $r->id : '';
+				}
+			}
+			$n   = 0;
+			$ids = array();
+			foreach ( $bersih as $r ) {
+				$kk = $key( $r['mitra'], $r['dok'], $r['tgl'] );
+				if ( isset( $ada[ $kk ] ) ) {
+					$ids[] = $ada[ $kk ];
+					continue;
+				}
+				$k->rows[]  = json_decode( wp_json_encode( $r ) );
+				$ada[ $kk ] = $r['id'];
+				$ids[]      = $r['id'];
+				$n++;
+			}
+			if ( $n ) {
+				$k->at = gmdate( 'c' );
+			}
+			return array( $n, $ids );
+		}
+	);
+}
+
+/* Membuka state AIPT 4.1 dengan kunci, menjalankan $fn pada data kerja sama, menulis bila ada perubahan. */
+function pt_iamon_aipt_ubah( $fn ) {
+	$f = pt_iamon_aipt_file();
+	if ( '' === $f ) {
+		return array( 'ok' => false, 'error' => 'Berkas data AIPT 4.1 tidak ditemukan.' );
 	}
 	$fh = fopen( $f, 'c+' );
 	if ( ! $fh || ! flock( $fh, LOCK_EX ) ) {
@@ -438,23 +552,11 @@ function pt_iamon_aipt_setunit( $ids, $unit, $geo = null ) {
 		fclose( $fh );
 		return array( 'ok' => false, 'error' => 'Data kerja sama tidak dapat dibaca; tidak ada yang diubah.' );
 	}
-	$n = 0;
-	foreach ( $k->rows as $r ) {
-		if ( is_object( $r ) && isset( $r->id ) && in_array( (string) $r->id, $ids, true ) ) {
-			if ( '' !== $unit ) {
-				$r->unit = $unit;
-			}
-			if ( $geo ) {
-				$r->lat = $geo[0];
-				$r->lon = $geo[1];
-			}
-			$n++;
-		}
-	}
+	list( $n, $ids ) = $fn( $k );
 	if ( ! $n ) {
 		flock( $fh, LOCK_UN );
 		fclose( $fh );
-		return array( 'ok' => true, 'updated' => 0 );
+		return array( 'ok' => true, 'updated' => 0, 'ids' => $ids );
 	}
 	$out = wp_json_encode( $k, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 	$enc = $gz ? gzencode( $out ) : $out;
@@ -485,6 +587,6 @@ function pt_iamon_aipt_setunit( $ids, $unit, $geo = null ) {
 	fflush( $fh );
 	flock( $fh, LOCK_UN );
 	fclose( $fh );
-	return array( 'ok' => true, 'updated' => $n, 'rev' => $st->rev );
+	return array( 'ok' => true, 'updated' => $n, 'ids' => $ids, 'rev' => $st->rev );
 }
 
