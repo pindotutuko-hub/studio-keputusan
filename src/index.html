@@ -10213,7 +10213,11 @@ function rsMdHtml(md){const out=[]; let tb=null; const inl=s=>esc(s.replace(/\\\
   if(tb)out.push(`<table style="border-collapse:collapse;margin:6px 0">${tb.join("")}</table>`); return out.join("\n");}
 function renderRiset(st){({"pr-pend":renderRsPend,"pr-pus":renderRsPus,"pr-met":renderRsMet,"pr-sam":renderRsSam,"pr-plan":renderPrPlan,"pr-doc":renderPrDoc,"rs-pend":renderRsPend,"rs-pus":renderRsPus,"rs-met":renderRsMet,"rs-sam":renderRsSam,"rs-an":renderRsAn,"rs-hp":renderRsHp,"rs-ks":renderRsKs}[st]||renderRsPend)();}
 function rsMark(){const was=RS.sample; RS.sample=false; persistRS(); return was;}
-const rsRe=()=>renderRiset(S.step);
+const rsRe=()=>{ // simpan posisi gulir (daftar hasil, halaman) agar centang/isi tidak melompat ke atas
+  const sc=[...document.querySelectorAll(".scroll")].map(e=>e.scrollTop), se=document.scrollingElement, y=se?se.scrollTop:0, mains=[...document.querySelectorAll("main,.main,#main")].map(e=>e.scrollTop);
+  renderRiset(S.step);
+  const sc2=document.querySelectorAll(".scroll"); if(sc2.length===sc.length)sc2.forEach((e,i)=>{e.scrollTop=sc[i];});
+  if(se)se.scrollTop=y; const m2=document.querySelectorAll("main,.main,#main"); if(m2.length===mains.length)m2.forEach((e,i)=>{e.scrollTop=mains[i];});};
 [...Object.values(RS_BOX),...Object.values(PR_BOX)].forEach(id=>{const box=$("#"+id); if(!box)return;
   box.addEventListener("input",e=>{const t=e.target; let re=false;
     if(t.dataset.rs){let v=t.value; rsSet(t.dataset.rs,v); re=/^(samp|pop\.N|alpha|tail|tq\.|prp\.bulan)/.test(t.dataset.rs)||t.tagName==="SELECT";}

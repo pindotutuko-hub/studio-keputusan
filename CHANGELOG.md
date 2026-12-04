@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.25.1 — 2026-12-04
+- Perbaikan: di Riset Terpadu › Cari riset terdahulu, mencentang artikel tidak lagi membuat daftar hasil dan halaman melompat kembali ke baris paling atas. Posisi gulir kini dipertahankan setiap kali langkah Riset digambar ulang (centang, isian, tombol).
+
 ## 3.25.0 — 2026-12-01
 - **Menu baru 📊 Visualisasi (Pusat Visualisasi)**: katalog semua grafik dan diagram aplikasi (69 jenis) dalam satu halaman dengan gambar mini, pencarian, jumlah per kelompok, dan grup baru *Multivariat & lanjutan* serta *Di metode lain* (38 penunjuk ke grafik khusus metode, misalnya hierarki ISM, MICMAC, SWOT, Gantt, graf justifikasi, lintasan matahari, mawar angin, psikrometrik, diagram jalur SEM, dan widget kanvas). Galeri grafik di bilah atas memakai katalog yang sama.
 - **17 jenis grafik baru** langsung dari tabel/Excel: batang bertumpuk 100%, Pareto, waterfall, dumbbell, slope chart, treemap (squarified), sunburst, violin, ridgeline, Q-Q plot, gelembung, heatmap korelasi, Sankey, koordinat paralel, scatter berzona, grid kurva multi-seri, dan peta SOM. Semua ikut fitur Tata letak dan Sertakan/kecualikan kolom.
