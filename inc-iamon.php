@@ -698,13 +698,101 @@ function pt_iaun_route() {
 	pt_iaun_index();
 }
 
+function pt_iaun_upps_map() {
+	return array(
+		'FEB'        => array( 'lamemba-0', 'lamemba-2', 'lamemba-3', 'lamemba-5', 'lamemba-7', 'lamemba-9' ),
+		'FISIP'      => array( 'lamspak-ab1', 'lamspak-ap1', 'lamspak-app', 'lamspak-ik1', 'banpt51-big' ),
+		'FT'         => array( 'lamdepilar-s1', 'lamteknik-ti', 'lamteknik-te', 'lamteknik-tm', 'lamteknik-ts' ),
+		'FTI'        => array( 'laminfokom-0', 'laminfokom-1' ),
+		'FH'         => array( 'banpt51-hk1', 'banpt51-hkp' ),
+		'FPsi'       => array( 'banpt51-psi' ),
+		'Pariwisata' => array( 'lamwisata-perhotelan', 'lamwisata-perjalanan', 'lamwisata-destinasi' ),
+		'PPs'        => array( 'lamdepilar-s2', 'lamemba-1', 'lamemba-4', 'lamemba-6', 'lamemba-8', 'lamspak-ap2', 'lamspak-is3', 'banpt51-hk2' ),
+	);
+}
+/* UPPS yang boleh dilihat akun ini (meta iaun_upps); kosong = semua. */
+function pt_iaun_upps_akun( $uid = 0 ) {
+	$uid = $uid ? $uid : get_current_user_id();
+	if ( user_can( $uid, 'manage_options' ) ) {
+		return array();
+	}
+	$m = pt_iaun_upps_map();
+	$v = (string) get_user_meta( $uid, 'iaun_upps', true );
+	return array_values( array_intersect( array_filter( array_map( 'trim', explode( ',', $v ) ) ), array_keys( $m ) ) );
+}
+/* Prodi yang terlihat (null = semua). */
+function pt_iaun_lingkup() {
+	$u = pt_iaun_upps_akun();
+	if ( ! $u ) {
+		return null;
+	}
+	$m   = pt_iaun_upps_map();
+	$ids = array();
+	foreach ( $u as $k ) {
+		$ids = array_merge( $ids, $m[ $k ] );
+	}
+	return array_values( array_unique( $ids ) );
+}
+/* Prodi yang boleh diubah: iaun_prodi bila diisi, selain itu lingkup UPPS; kosong = semua. */
 function pt_iaun_prodi_boleh() {
 	if ( current_user_can( 'manage_options' ) ) {
 		return array();
 	}
 	$v = (string) get_user_meta( get_current_user_id(), 'iaun_prodi', true );
-	return array_values( array_filter( array_map( 'trim', explode( ',', $v ) ) ) );
+	$p = array_values( array_filter( array_map( 'trim', explode( ',', $v ) ) ) );
+	$l = pt_iaun_lingkup();
+	if ( null !== $l ) {
+		$p = $p ? array_values( array_intersect( $p, $l ) ) : $l;
+	}
+	return $p;
 }
+
+/* Isian akses pada profil pengguna (khusus administrator). */
+function pt_iaun_profil( $user ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$cur = pt_iaun_upps_akun( $user->ID );
+	$nm  = array( 'FEB' => 'Fakultas Ekonomi dan Bisnis', 'FISIP' => 'FISIP', 'FT' => 'Fakultas Teknik', 'FTI' => 'Fakultas Teknologi Informasi', 'FH' => 'Fakultas Hukum', 'FPsi' => 'Fakultas Psikologi', 'Pariwisata' => 'Program Diploma Kepariwisataan', 'PPs' => 'Pascasarjana' );
+	echo '<h2>Monitoring IA Universitas</h2><table class="form-table"><tr><th>Lingkup UPPS</th><td>';
+	foreach ( $nm as $k => $l ) {
+		echo '<label style="margin-right:14px"><input type="checkbox" name="iaun_upps[]" value="' . esc_attr( $k ) . '"' . checked( in_array( $k, $cur, true ), true, false ) . '> ' . esc_html( $l ) . '</label>';
+	}
+	echo '<p class="description">Kosongkan semua = dapat melihat seluruh prodi (mis. Biro Kerja Sama). Dicentang = hanya prodi pada UPPS itu yang terlihat dan dapat diubah.</p></td></tr><tr><th>Batasi ubah ke prodi</th><td><input type="text" class="regular-text" name="iaun_prodi" value="' . esc_attr( (string) get_user_meta( $user->ID, 'iaun_prodi', true ) ) . '"><p class="description">Opsional: id prodi dipisah koma (mis. lamemba-0,lamemba-3).</p></td></tr></table>';
+}
+add_action( 'show_user_profile', 'pt_iaun_profil' );
+add_action( 'edit_user_profile', 'pt_iaun_profil' );
+function pt_iaun_profil_simpan( $uid ) {
+	if ( ! current_user_can( 'manage_options' ) || ! isset( $_POST['_wpnonce'] ) ) {
+		return;
+	}
+	$m = array_keys( pt_iaun_upps_map() );
+	$u = isset( $_POST['iaun_upps'] ) && is_array( $_POST['iaun_upps'] ) ? array_values( array_intersect( array_map( 'sanitize_text_field', wp_unslash( $_POST['iaun_upps'] ) ), $m ) ) : array();
+	update_user_meta( $uid, 'iaun_upps', implode( ',', $u ) );
+	if ( isset( $_POST['iaun_prodi'] ) ) {
+		update_user_meta( $uid, 'iaun_prodi', preg_replace( '/[^a-z0-9,-]/', '', strtolower( sanitize_text_field( wp_unslash( $_POST['iaun_prodi'] ) ) ) ) );
+	}
+}
+add_action( 'personal_options_update', 'pt_iaun_profil_simpan' );
+add_action( 'edit_user_profile_update', 'pt_iaun_profil_simpan' );
+
+/* Akun yang hanya memegang akses IA UNMER langsung diarahkan ke aplikasinya. */
+add_filter(
+	'login_redirect',
+	function ( $to, $req, $user ) {
+		if ( $user instanceof WP_User && ! user_can( $user, 'edit_posts' ) && user_can( $user, 'iaun_view' ) ) {
+			foreach ( array( 'iamon_view', 'jurnal_view', 'mintakat_view', 'pjpi_view', 'aiars_view' ) as $c ) {
+				if ( user_can( $user, $c ) ) {
+					return $to;
+				}
+			}
+			return home_url( '/khusus/ia-unmer/' );
+		}
+		return $to;
+	},
+	23,
+	3
+);
 
 function pt_iaun_index() {
 	$p = PT_IAUN_APP . '/index.html';
@@ -723,12 +811,13 @@ function pt_iaun_index() {
 	$cfg  = array(
 		'api'    => home_url( '/khusus/ia-unmer/api/' ),
 		'home'   => home_url( '/khusus/' ),
-		'ars'    => current_user_can( 'iamon_view' ) ? home_url( '/khusus/monitoring-ia/' ) : '',
+		'ars'    => current_user_can( 'iamon_view' ) && ( null === pt_iaun_lingkup() || array_intersect( array( 'lamdepilar-s1', 'lamdepilar-s2' ), pt_iaun_lingkup() ) ) ? home_url( '/khusus/monitoring-ia/' ) : '',
 		'logout' => wp_logout_url( home_url( '/khusus/' ) ),
 		'nonce'  => wp_create_nonce( 'pt_iaun' ),
 		'user'   => wp_get_current_user()->display_name,
 		'edit'   => current_user_can( 'iaun_edit' ),
 		'prodi'  => pt_iaun_prodi_boleh(),
+		'upps'   => pt_iaun_upps_akun(),
 		'admin'  => current_user_can( 'manage_options' ),
 	);
 	$body = (string) file_get_contents( $p );
@@ -749,7 +838,14 @@ function pt_iaun_read() {
 function pt_iaun_api( $ep ) {
 	$ep = trim( (string) $ep, '/' );
 	if ( 'data' === $ep ) {
-		pt_iamon_json( pt_iaun_read() );
+		$d = pt_iaun_read();
+		$l = pt_iaun_lingkup();
+		if ( null !== $l && isset( $d['data']['items'] ) && is_array( $d['data']['items'] ) ) {
+			$d['data']['items'] = array_values( array_filter( $d['data']['items'], function ( $x ) use ( $l ) {
+				return is_array( $x ) && isset( $x['prodi'] ) && in_array( (string) $x['prodi'], $l, true );
+			} ) );
+		}
+		pt_iamon_json( $d );
 	}
 	if ( 'aipt' === $ep ) {
 		$a = pt_iamon_aipt( true );
@@ -759,8 +855,12 @@ function pt_iaun_api( $ep ) {
 		$d = function_exists( 'pt_iamon_read' ) ? pt_iamon_read() : array();
 		$it = isset( $d['data']['items'] ) && is_array( $d['data']['items'] ) ? $d['data']['items'] : array();
 		$out = array();
+		$l   = pt_iaun_lingkup();
 		foreach ( $it as $x ) {
 			if ( ! is_array( $x ) ) {
+				continue;
+			}
+			if ( null !== $l && ! in_array( ( isset( $x['prodi'] ) && 'S2' === $x['prodi'] ) ? 'lamdepilar-s2' : 'lamdepilar-s1', $l, true ) ) {
 				continue;
 			}
 			$k = array( 'id', 'ia', 'prodi', 'nama', 'mitra', 'unitm', 'negara', 'lingkup', 'mulai', 'selesai', 'status', 'nomor', 'kjs', 'lat', 'lon', 'pic' );
@@ -811,6 +911,24 @@ function pt_iaun_api( $ep ) {
 		}
 		flock( $fh, LOCK_EX );
 		$cur = pt_iaun_read();
+		$lk  = pt_iaun_lingkup();
+		if ( null !== $lk ) {
+			/* akun UPPS hanya mengirim kegiatan dalam lingkupnya: gabungkan dengan kegiatan di luar lingkup yang ada di server */
+			$luar = array();
+			foreach ( ( isset( $cur['data']['items'] ) ? $cur['data']['items'] : array() ) as $x ) {
+				if ( is_array( $x ) && isset( $x['prodi'] ) && ! in_array( (string) $x['prodi'], $lk, true ) ) {
+					$luar[] = $x;
+				}
+			}
+			foreach ( $clean as $x ) {
+				if ( ! in_array( (string) $x['prodi'], $lk, true ) ) {
+					flock( $fh, LOCK_UN );
+					fclose( $fh );
+					pt_iamon_json( array( 'error' => 'Akun Anda hanya dapat mencatat kegiatan prodi pada UPPS Anda.' ), 403 );
+				}
+			}
+			$clean = array_merge( $luar, $clean );
+		}
 		/* akun prodi hanya boleh mengubah kegiatan prodinya sendiri */
 		$boleh = pt_iaun_prodi_boleh();
 		if ( $boleh ) {
