@@ -711,6 +711,9 @@ function pt_iaun_index() {
 	if ( ! is_file( $p ) ) {
 		status_header( 404 );
 		echo 'Berkas aplikasi belum dipasang.';
+		if ( current_user_can( 'manage_options' ) ) {
+			echo '<p>Administrator: pilih berkas index.html untuk dipasang.</p><input type="file" id="iaunUp" accept=".html"><script>window.PT_IAUN=' . wp_json_encode( array( 'api' => home_url( '/khusus/ia-unmer/api/' ), 'nonce' => wp_create_nonce( 'pt_iaun' ) ) ) . ';document.getElementById("iaunUp").onchange=function(e){var fd=new FormData();fd.append("f",e.target.files[0]);fetch(PT_IAUN.api+"pasang",{method:"POST",body:fd,credentials:"same-origin",headers:{"X-PT-Nonce":PT_IAUN.nonce}}).then(function(r){return r.json()}).then(function(j){if(j.ok&&j.files&&j.files.length)location.reload();else alert(j.error||"Gagal")})};</script>';
+		}
 		exit;
 	}
 	status_header( 200 );
