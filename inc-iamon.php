@@ -957,7 +957,18 @@ function pt_iaun_api( $ep ) {
 					pt_iamon_json( array( 'error' => 'Akun Anda hanya dapat menambah kegiatan prodi sendiri.' ), 403 );
 				}
 			}
-			$in['data']['settings'] = isset( $cur['data']['settings'] ) ? $cur['data']['settings'] : new stdClass();
+			$baru = isset( $in['data']['settings']['kaprodi'] ) && is_array( $in['data']['settings']['kaprodi'] ) ? $in['data']['settings']['kaprodi'] : array();
+			$set  = isset( $cur['data']['settings'] ) && is_array( $cur['data']['settings'] ) ? $cur['data']['settings'] : array();
+			/* akun prodi/UPPS hanya boleh memperbarui nama ketua prodi dalam lingkupnya */
+			foreach ( $boleh as $pid ) {
+				if ( isset( $baru[ $pid ] ) && is_string( $baru[ $pid ] ) ) {
+					if ( ! isset( $set['kaprodi'] ) || ! is_array( $set['kaprodi'] ) ) {
+						$set['kaprodi'] = array();
+					}
+					$set['kaprodi'][ $pid ] = mb_substr( sanitize_text_field( $baru[ $pid ] ), 0, 160 );
+				}
+			}
+			$in['data']['settings'] = $set ? $set : new stdClass();
 		}
 		if ( (int) ( isset( $in['rev'] ) ? $in['rev'] : -1 ) !== (int) $cur['rev'] ) {
 			flock( $fh, LOCK_UN );
