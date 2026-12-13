@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.26.0 — 2026-12-13
+- **Tautan dengan lebih banyak aplikasi pindotutuko.id.** Kartu “⇄ Data dari …” di Beranda kini juga menerima kiriman dari Rancang Perumahan (kelayakan dan jaringan jalan tiap alternatif tapak), Rumah Tradisional Indonesia / Calculation of the Depth (depth, integrasi, VGA per ruang), Lensa HBEs (indikator rancangan denah), dan CDL (luas zona tiap skenario). Setiap kiriman menjadi satu alternatif TOPSIS; kiriman berikutnya menambah alternatif baru pada tabel yang sama.
+- Daftar aplikasi tautan kini satu registri (`LINK_APPS`): aplikasi baru cukup menambah satu baris. Tombol “← Kembali ke …” membuka aplikasi pengirim yang benar.
+- Uji `tests/link.test.js`: registri enam aplikasi, dua alternatif dari Rancang Perumahan menjadi dua baris TOPSIS, indikator yang tidak dicentang tidak ikut.
+
 ## 3.25.1 — 2026-12-04
 - Perbaikan: di Riset Terpadu › Cari riset terdahulu, mencentang artikel tidak lagi membuat daftar hasil dan halaman melompat kembali ke baris paling atas. Posisi gulir kini dipertahankan setiap kali langkah Riset digambar ulang (centang, isian, tombol).
 

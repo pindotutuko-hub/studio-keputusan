@@ -23,5 +23,21 @@ setTimeout(() => {
   assert.strictEqual(back.graph.rooms.length, 5); assert.deepStrictEqual(back.graph.links.find(l => l[0] === -1), [-1, 0]); assert.strictEqual(back.graph.links.length, 5);
   click('.rail button[data-step="sx-in"]'); click('#bSxToApp'); const sb = JSON.parse(w.localStorage.getItem('pt-link-jh'));
   assert.strictEqual(sb.graph.rooms.length, 5); assert.strictEqual(sb.graph.links.length, 6);
+  // 3.26: aplikasi lain dalam registri (Rancang Perumahan, Rumah Tradisional Indonesia, Lensa HBEs, CDL) — dua alternatif tanpa ruang → TOPSIS
+  assert.deepStrictEqual(Object.keys(w.__linkApps).sort(), ['cdl', 'hbe', 'hn', 'jh', 'rp', 'rs']);
+  const mk = (name, npv, cost) => ({ from: 'rancang-perumahan', created: 2, name, rooms: [], links: [], roomMetrics: [], roomValues: [], design: [{ label: 'NPV (Rp miliar)', value: npv, type: 'b', group: 'Rancang Perumahan' }, { label: 'Biaya per unit (Rp juta)', value: cost, type: 'c', group: 'Rancang Perumahan' }, { label: 'ROI (%)', value: 20, type: 'b', pick: false }] });
+  w.__linkIn(mk('Tapak A', 9, 400)); assert(/Rancang Perumahan: Tapak A/.test(d.querySelector('#linkIn').textContent)); assert(!d.querySelector('#bLinkJh'), 'tanpa ruang: tombol graf tidak tampil');
+  assert(/Kembali ke Rancang Perumahan/.test(d.querySelector('#bLinkBack').textContent));
+  w.__tpReset(); click('#bLinkTpAlt'); w.__linkIn(mk('Tapak B', 6, 300)); click('#bLinkTpAlt');
+  const t2 = w.__tpCalc(); assert.strictEqual(t2.A.length, 2); assert.strictEqual(t2.C.length, 2, 'indikator pick:false tidak ikut'); assert.strictEqual(t2.A[0].name, 'Tapak A (Rancang Perumahan)');
+  assert.strictEqual(t2.C.find(c => /Biaya/.test(c.name)).type, 'c');
+  // muatan rusak/berbahaya dibersihkan; kunci prototipe ditolak; kirim ulang nama sama mengganti sel lama
+  assert.strictEqual(w.__linkClean({ design: [null] }), null); assert.strictEqual(w.__linkClean({ design: [{ value: 1 }] }), null);
+  const cl = w.__linkClean({ from: 'x', design: [null, { label: 'A', value: '2', type: 'z' }], rooms: 'bukan larik', links: [[0, 9]], roomValues: null });
+  assert.strictEqual(JSON.stringify(cl.design), JSON.stringify([{ label: 'A', value: 2, type: 'b', pick: true, group: '' }])); assert.strictEqual(cl.rooms.length, 0); assert.strictEqual(cl.links.length, 0);
+  const one = mk('Tapak B', 7, 300); one.design.splice(1, 1); w.__linkIn(one); click('#bLinkTpAlt');
+  const t3 = w.__tpCalc(); assert.strictEqual(t3.A.length, 2, 'nama sama: diperbarui, bukan ditambah');
+  const st = JSON.parse(w.localStorage.getItem(Object.keys(w.localStorage).find(k => /topsis|tp/i.test(k) && /Tapak B/.test(w.localStorage.getItem(k))))), bId = st.alts.find(a => /Tapak B/.test(a.name)).id;
+  assert.strictEqual(Object.keys(st.x).filter(k => k.startsWith(bId + '|')).length, 1, 'sel lama alternatif yang dikirim ulang dihapus');
   assert.deepStrictEqual(errs, []); console.log('Link checks passed'); process.exit(0);
 }, 300);
