@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.27.0 — 2026-12-14
+- Registri tautan menerima EnvelopeSim (`?from=es`): OTTV dan RTTV tiap rancangan selubung menjadi satu alternatif TOPSIS.
+
 ## 3.26.0 — 2026-12-13
 - **Tautan dengan lebih banyak aplikasi pindotutuko.id.** Kartu “⇄ Data dari …” di Beranda kini juga menerima kiriman dari Rancang Perumahan (kelayakan dan jaringan jalan tiap alternatif tapak), Rumah Tradisional Indonesia / Calculation of the Depth (depth, integrasi, VGA per ruang), Lensa HBEs (indikator rancangan denah), dan CDL (luas zona tiap skenario). Setiap kiriman menjadi satu alternatif TOPSIS; kiriman berikutnya menambah alternatif baru pada tabel yang sama.
 - Daftar aplikasi tautan kini satu registri (`LINK_APPS`): aplikasi baru cukup menambah satu baris. Tombol “← Kembali ke …” membuka aplikasi pengirim yang benar.

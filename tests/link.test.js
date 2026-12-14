@@ -24,7 +24,7 @@ setTimeout(() => {
   click('.rail button[data-step="sx-in"]'); click('#bSxToApp'); const sb = JSON.parse(w.localStorage.getItem('pt-link-jh'));
   assert.strictEqual(sb.graph.rooms.length, 5); assert.strictEqual(sb.graph.links.length, 6);
   // 3.26: aplikasi lain dalam registri (Rancang Perumahan, Rumah Tradisional Indonesia, Lensa HBEs, CDL) — dua alternatif tanpa ruang → TOPSIS
-  assert.deepStrictEqual(Object.keys(w.__linkApps).sort(), ['cdl', 'hbe', 'hn', 'jh', 'rp', 'rs']);
+  assert.deepStrictEqual(Object.keys(w.__linkApps).sort(), ['cdl', 'es', 'hbe', 'hn', 'jh', 'rp', 'rs']);
   const mk = (name, npv, cost) => ({ from: 'rancang-perumahan', created: 2, name, rooms: [], links: [], roomMetrics: [], roomValues: [], design: [{ label: 'NPV (Rp miliar)', value: npv, type: 'b', group: 'Rancang Perumahan' }, { label: 'Biaya per unit (Rp juta)', value: cost, type: 'c', group: 'Rancang Perumahan' }, { label: 'ROI (%)', value: 20, type: 'b', pick: false }] });
   w.__linkIn(mk('Tapak A', 9, 400)); assert(/Rancang Perumahan: Tapak A/.test(d.querySelector('#linkIn').textContent)); assert(!d.querySelector('#bLinkJh'), 'tanpa ruang: tombol graf tidak tampil');
   assert(/Kembali ke Rancang Perumahan/.test(d.querySelector('#bLinkBack').textContent));
