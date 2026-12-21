@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.28.0 — 2026-12-21
+- **Dendrogram alur kerja diperjelas.** Cabang diwarnai per klaster (C1, C2, …) dengan legenda jumlah anggota, ada sumbu tinggi penggabungan beserta judulnya, pita warna klaster di bawah label, dan label setiap kasus sampai 300 kasus. Penggabungan bertinggi nol (kasus kembar) kini tetap tampak tersambung. Panel Hierarchical Clustering menambahkan ringkasan (kasus, penghubung), catatan cara membaca, dan tabel keanggotaan klaster.
+- **Laporan alur kerja Excel dan DOCX.** Tombol baru di kanvas: Excel berisi lembar Ringkasan (widget dan sambungan) serta satu lembar per widget (pengaturan, ringkasan, tabel, data keluaran klaster); DOCX berisi gambar kanvas, gambar setiap widget (dendrogram, grafik), tabel bernomor, dan catatan.
+- Test & Score: pesan “Data belum memiliki kolom target” kini menjelaskan cara memperbaikinya; untuk foto tanpa kategori, dijelaskan bahwa foto perlu disusun dalam subfolder per kategori (nama subfolder menjadi target ‘category’), atau cukup memakai Hierarchical Clustering bila hanya ingin mengelompokkan.
+- Panduan (bab Kanvas alur kerja) menjelaskan laporan dan cara membaca dendrogram. Uji `tests/v328.test.js`.
+
 ## 3.27.0 — 2026-12-14
 - Registri tautan menerima EnvelopeSim (`?from=es`): OTTV dan RTTV tiap rancangan selubung menjadi satu alternatif TOPSIS.
 
