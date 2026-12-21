@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.28.1 — 2026-12-21
+- **Hapus satu foto di Import Images.** Setiap foto mini di panel Import Images kini memiliki tombol × di pojok kanan atas; satu klik mengeluarkan foto itu (misalnya foto contoh) dan widget berikutnya dihitung ulang. Tombol Kosongkan tetap menghapus semua foto.
+- Panduan (bab Kanvas alur kerja) menjelaskan cara menghapus foto dan menyaring foto dengan Select Rows. Uji `tests/v3281.test.js`.
+
 ## 3.28.0 — 2026-12-21
 - **Dendrogram alur kerja diperjelas.** Cabang diwarnai per klaster (C1, C2, …) dengan legenda jumlah anggota, ada sumbu tinggi penggabungan beserta judulnya, pita warna klaster di bawah label, dan label setiap kasus sampai 300 kasus. Penggabungan bertinggi nol (kasus kembar) kini tetap tampak tersambung. Panel Hierarchical Clustering menambahkan ringkasan (kasus, penghubung), catatan cara membaca, dan tabel keanggotaan klaster.
 - **Laporan alur kerja Excel dan DOCX.** Tombol baru di kanvas: Excel berisi lembar Ringkasan (widget dan sambungan) serta satu lembar per widget (pengaturan, ringkasan, tabel, data keluaran klaster); DOCX berisi gambar kanvas, gambar setiap widget (dendrogram, grafik), tabel bernomor, dan catatan.
