@@ -118,3 +118,13 @@ Blok `/* v3.23 — VISUALISASI LANJUTAN */` setelah handler `#v27_ss_viz`: mesin
 - `svVarPick(key, daftar, aktif, label, ex)`: daftar centang sertakan/kecualikan (ex = simpan daftar yang dikecualikan).
 - Tata letak `CHL` (`sk-chlayout-v1`): MutationObserver memasang tombol *⚙ Tata letak* di atas setiap `.svgwrap`/`.chout`; `chlApply(svg, st)` hanya mengubah atribut font-size/font-family/transform teks dan viewBox (bingkai ukuran kertas `CHL_SIZES`), lalu menulis `data-wcm/hcm/pw/ph` yang dipakai `svgStandalone`/`dlSvgPng` (PNG 300 dpi). Elemen data tidak disentuh.
 - Impor Excel: `readXls` (BIFF8/OLE2, `cfbStream`), `readXlsx`, `rowsToTSV`; semuanya lewat `readTableFile`.
+
+## v3.29 — warna gambar, label titik, laporan Word
+- **Warna di gambar.** `css("--x")` menulis `var(--x)`, bukan nilai heksa, supaya grafik di layar ikut berganti saat mode/tema diganti. Semua berkas keluar lewat `svgStandalone()` (atau `svgResolve()`): var() dan color-mix() diubah menjadi heksa dari **mode terang**, satu atribut `style`, dan `width/height` jelas. Jangan menulis `<svg …>` ke berkas tanpa melewati salah satunya. `withLight(fn)` menjalankan fungsi sinkron seolah layar bermode terang.
+- **Label titik.** `lblSVG(P, o)` / `lblPlace(P, o)` mencari posisi label di sekitar titik (8 arah, beberapa jarak) yang tidak menimpa label, titik, garis (`segs`, `vx`, `hy`), atau keterangan lain (`avoid`), lalu memberi garis penunjuk bila label menjauh. Pakai ini untuk setiap grafik titik baru; jangan menaruh label dengan offset tetap.
+- **Sumbu kategori.** `CH.cats(L, step)` (mendatar/miring/dijarangkan), `CH.dodge(ys, gap, lo, hi)` (menyebar label tegak), `CH.lgH(n)` (ruang legenda berbaris), `catData(k, D)` (kolom tahun/periode menjadi label).
+- **Laporan gabungan.** `buildReport()` merender setiap langkah hasil lewat `render()` umum, jadi modul baru cukup didaftarkan di `RES[k]` dan `NEWHAS[k]`. `rpBlocks(root)` membaca laporan menjadi blok (judul, paragraf, tabel, gambar), `rpDocx(root)` menulis .docx. `docxCols()` menghitung lebar kolom Word.
+- **Contoh warna di keterangan.** `clrSw("--token")`, bukan nama warna; nama warna berbeda di setiap tema.
+- **Teks yang dipecah baris di SVG** harus lewat `trUI()` sebelum dipecah, dan langkahnya ditambahkan pada pendengar `sk-lang` agar digambar ulang saat bahasa diganti.
+- **Menu atas.** Tombol baru untuk bilah atas ditaruh di `#topMore` (kelompok Proyek, Alat, Tampilan, Bantuan), kecuali yang dipakai terus-menerus.
+- Dialog paket instalasi hanya tampil di desktop; uji yang membutuhkannya memakai `beforeParse: x => { x.__forceSetup = true; }`.

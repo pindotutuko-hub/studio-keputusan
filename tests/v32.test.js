@@ -3,7 +3,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const html = '<!doctype html><html><head></head><body>' + fs.readFileSync(path.join(__dirname, '..', 'app.html'), 'utf8') + '</body></html>';
 const errs = []; const vc = new VirtualConsole(); vc.on('jsdomError', e => { if (!/scrollTo/.test(e.message)) errs.push(e.message); });
-const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://localhost/', virtualConsole: vc });
+const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://localhost/', virtualConsole: vc, beforeParse: x => { x.__forceSetup = true; } });
 const w = dom.window; w.scrollTo = () => {}; const d = w.document;
 const near = (a, b, t = 1e-9) => assert(Math.abs(a - b) < t, `${a} != ${b}`);
 setTimeout(async () => {

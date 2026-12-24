@@ -48,7 +48,7 @@
     if(lang==="en"){ titleId=titleId||document.title; document.title=tr(titleId); } else if(titleId) document.title=titleId;
     busy=true; try{ walk(document.body); } finally { busy=false; } setBtn();
   };
-  window.skLang={ get:function(){return lang}, set:function(l){ lang=l==="en"?"en":"id"; try{localStorage.setItem(KEY,lang)}catch(e){} apply(); }, t:function(s){ return lang==="en"?tr(String(s)):String(s); }, tsv:function(x){ if(lang!=="en") return x; return String(x).split("\n").map(function(l){return l.split("\t").map(function(c){return tr(c)}).join("\t")}).join("\n"); } };
+  window.skLang={ get:function(){return lang}, set:function(l){ lang=l==="en"?"en":"id"; try{localStorage.setItem(KEY,lang)}catch(e){} apply(); try{window.dispatchEvent(new Event("sk-lang"))}catch(e){} }, t:function(s){ return lang==="en"?tr(String(s)):String(s); }, dom:function(el){ if(lang==="en"&&el){ var b0=busy; busy=true; try{ walk(el); } finally { busy=b0; } } return el; }, tsv:function(x){ if(lang!=="en") return x; return String(x).split("\n").map(function(l){return l.split("\t").map(function(c){return tr(c)}).join("\t")}).join("\n"); } };
   var boot=function(){
     var b=document.getElementById("bLang"); if(b) b.addEventListener("click",function(){ window.skLang.set(lang==="en"?"id":"en"); });
     mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});

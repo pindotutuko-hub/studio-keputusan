@@ -1,5 +1,29 @@
 # Changelog
 
+## 3.29.0 — 2026-12-25
+**Laporan dan unduhan**
+- **Laporan gabungan sebagai Word (.docx)** di web dan desktop: judul bertingkat, tabel Word asli (sel gabungan dan warna sel ikut), gambar bernomor, rujukan tiap metode, nomor halaman; tabel lebih dari 12 kolom di halaman mendatar. Unduhan Excel dan cetak/simpan PDF kini juga tersedia di web.
+- **Perbaikan: hasil modul baru tidak masuk laporan.** Hukum, psikometri, CFD/UHI, mesin, industri, sipil, elektro, studio kualitatif, analisis skala, dan bangunan hanya muncul bila halamannya kebetulan sudah dibuka. Kini semua modul berisi data selalu dihitung, termasuk setiap alat hitung sains dan kesehatan yang diisi. Kartu Beranda modul itu juga tidak lagi "Belum diisi" setelah aplikasi dimuat ulang.
+- Laporan alur kerja kanvas (Word): lebar kolom tidak lagi memecah kata, gambar kanvas jelas walau diekspor dari mode gelap, dan isinya berbahasa Inggris pada mode EN. Naskah riset: "uji Sobel", "ANOVA", dan singkatan lain tidak lagi dikecilkan hurufnya. Tanggal pada nama berkas memakai tanggal setempat.
+- **Perbaikan: berkas SVG tidak sah.** Sebagian besar grafik diunduh dengan atribut ganda sehingga tidak terbaca di Word/Illustrator dan gagal menjadi PNG. Berkas kini sah, berukuran jelas, tanpa var() dan color-mix(), dan selalu berwarna terang walau layar memakai mode gelap.
+
+**Grafik**
+- Label titik (sebar, kuadran, MICMAC, MICMAC fuzzy, DEMATEL, SWOT, IPA, gelembung, zona, graf justifikasi) ditata otomatis agar tidak saling menimpa, dengan garis penunjuk bila perlu.
+- Radar Porter tidak lagi terpotong; huruf notasi Bow pada ruang luar rangka batang tampil; label batang dan nomor titik tidak menimpa garis; diagram Moody memuat kurva pipa halus sampai f = 0,005; sumbu batang 100% berhenti di 100; sumbu grafik batang memakai nama kolomnya; nilai negatif pada grafik batang digambar ke bawah.
+- Nama kategori dimiringkan atau dijarangkan bila rapat; label grafik lereng disebar; kolom tahun/periode menjadi label sumbu; sel kosong memutus garis (dulu dianggap nol); irisan 100% pada diagram lingkaran tampil; kategori ke-9 dan seterusnya tidak lagi berwarna kembar.
+- Keterangan warna memakai kotak contoh warna yang mengikuti tema, bukan nama warna yang bisa salah.
+
+**Tampilan**
+- **Bilah atas ringkas.** Tombol yang dipakai terus tetap di bilah (Semua metode, pemilih metode, Riset Terpadu, Laporan, Panduan, proyek, ID/EN); selebihnya masuk ke tombol **☰ Menu** dengan kelompok Proyek, Alat, Tampilan, dan Bantuan. Tampilan Klasik tetap memperlihatkan semuanya.
+- **Mode terang/gelap** dapat dipilih (Ikuti perangkat, Terang, Gelap); grafik di layar ikut berganti. Cetakan selalu memakai mode terang.
+- Ponsel dan tablet: ruang kosong di bawah panel langkah dihapus, tabel lebar bergulir di dalam kartunya, tombol panjang tidak melebarkan halaman. Nama metode pada Riwayat pemakaian tidak lagi tertutup batangnya.
+- Versi web tidak lagi menampilkan dialog pilihan paket instalasi; semua modul langsung aktif.
+
+**Perbaikan lain**
+- Beranda berhenti tampil bila Riset Terpadu atau Proposal sudah berisi judul atau rumusan masalah; analisis biaya–manfaat dengan arus kas kosong menampilkan daftar IRR yang keliru; nilai p log-rank (Kaplan–Meier) memakai fungsi khi-kuadrat yang sama dengan uji lain; deret ketiga dan seterusnya pada grafik alat hitung berwarna berbeda.
+- **Bahasa Inggris** dilengkapi: lebih dari 700 teks (panduan, kalkulator, widget kanvas, pesan galat, saran) kini diterjemahkan.
+- Panduan (Memulai, Proposal Riset, Grafik lanjutan, Ekspor–impor) diperbarui. Uji `tests/v329.test.js`.
+
 ## 3.28.1 — 2026-12-21
 - **Hapus satu foto di Import Images.** Setiap foto mini di panel Import Images kini memiliki tombol × di pojok kanan atas; satu klik mengeluarkan foto itu (misalnya foto contoh) dan widget berikutnya dihitung ulang. Tombol Kosongkan tetap menghapus semua foto.
 - Panduan (bab Kanvas alur kerja) menjelaskan cara menghapus foto dan menyaring foto dengan Select Rows. Uji `tests/v3281.test.js`.

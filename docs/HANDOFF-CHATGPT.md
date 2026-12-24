@@ -36,5 +36,4 @@ Permintaan saya:
 ## Ide lanjutan (belum dikerjakan)
 - **Fuzzy ISM** penuh dengan SSIM linguistik (TFN/TzFN) dan **Fuzzy DEMATEL** (Fuzzy MICMAC singleton, TISM, Fuzzy AHP, dan VIKOR sudah tersedia sejak v1.5.0).
 - **Space Syntax**: segment angular analysis, radius metrik, VGA berbasis grid — selaraskan dengan repo `pindotutuko-hub/space-syntax-analyzer` (Python) agar hasil bisa divalidasi silang.
-- **Ekspor Word (.docx)** untuk laporan (ekspor .xlsx sudah tersedia di desktop sejak v1.5.0).
 - **Penandatanganan kode** installer (Windows Authenticode, Apple notarization) agar tidak muncul peringatan keamanan.

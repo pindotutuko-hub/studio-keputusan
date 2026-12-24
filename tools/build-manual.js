@@ -25,7 +25,7 @@ const faces = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8').match(/@font
   await modgo('stat'); await step('ss-data'); await p.click('.dsSample'); await step('ss-viz'); await p.click('[data-svt="scatter"]'); imgs.statviz = await shot('statviz', '#v27_ss_viz');
   await modgo('orange'); await p.click('[data-owtpl="klaster"]'); imgs.orange = await shot('orange', '.owlay');
   await p.click('[data-owtpl="keputusan"]'); await p.click('[data-owtpl="keputusan"]'); await p.click('[data-owemb="ahp-res"]'); imgs.canvas = await shot('canvas', '.owlay');
-  await modgo('io'); imgs.io = await shot('io', '#v27_io');
+  await modgo('io'); imgs.io = await shot('io'); /* tampilan layar: gambar elemen penuh terlalu panjang untuk dibaca */
   await modgo('bldenv'); await step('be-shade'); imgs.bldenv = await shot('bldenv', '#v27_be_shade .grid2');
   await modgo('qdas'); await p.click('#bQsSample'); await step('qs-code'); imgs.qdas = await shot('qdas', '#v27_qs_code .qscode');
   const build = async pages => { const html = (await p.evaluate(o => window.__manualDoc(o), { pages, imgs })).replace('<style>', '<style>' + faces + '\n');
