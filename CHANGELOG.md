@@ -12,16 +12,22 @@
 - Radar Porter tidak lagi terpotong; huruf notasi Bow pada ruang luar rangka batang tampil; label batang dan nomor titik tidak menimpa garis; diagram Moody memuat kurva pipa halus sampai f = 0,005; sumbu batang 100% berhenti di 100; sumbu grafik batang memakai nama kolomnya; nilai negatif pada grafik batang digambar ke bawah.
 - Nama kategori dimiringkan atau dijarangkan bila rapat; label grafik lereng disebar; kolom tahun/periode menjadi label sumbu; sel kosong memutus garis (dulu dianggap nol); irisan 100% pada diagram lingkaran tampil; kategori ke-9 dan seterusnya tidak lagi berwarna kembar.
 - Keterangan warna memakai kotak contoh warna yang mengikuti tema, bukan nama warna yang bisa salah.
+- Bagan Gantt CPM memuat nama aktivitas utuh; denah skematik dan diagram hubungan ruang membungkus nama ruang menurut ukuran petaknya; tulisan ranting peta pikiran tidak lagi tertimpa garis; label yang terpaksa dipotong diberi tanda elipsis.
+- **Panah diagram muncul kembali.** Kepala panah pada diagram panduan setiap metode, kerangka penelitian, dan simulasi bayangan hilang karena id penandanya kembar dengan gambar di halaman lain. Pada laporan gabungan, model ISM dan peta DEMATEL juga kehilangan arah panahnya. Id kini unik per gambar.
+- **Grafik di ponsel terbaca.** Sebelumnya tulisan pada sebagian besar grafik mengecil di bawah 7,5 px. Kini diagram panduan tersusun tegak dan grafik lebar digeser ke samping di dalam bingkainya. Ekspor gambar dan laporan Word tidak berubah.
+- Pohon keputusan: cabang menyiku sehingga nama pilihan tidak tertimpa garis. Diagram kuadran: keterangan kuadran menghindari titik data. Garis regresi Connectivity–Integration berhenti di bingkai grafik.
 
 **Tampilan**
 - **Bilah atas ringkas.** Tombol yang dipakai terus tetap di bilah (Semua metode, pemilih metode, Riset Terpadu, Laporan, Panduan, proyek, ID/EN); selebihnya masuk ke tombol **☰ Menu** dengan kelompok Proyek, Alat, Tampilan, dan Bantuan. Tampilan Klasik tetap memperlihatkan semuanya.
 - **Mode terang/gelap** dapat dipilih (Ikuti perangkat, Terang, Gelap); grafik di layar ikut berganti. Cetakan selalu memakai mode terang.
 - Ponsel dan tablet: ruang kosong di bawah panel langkah dihapus, tabel lebar bergulir di dalam kartunya, tombol panjang tidak melebarkan halaman. Nama metode pada Riwayat pemakaian tidak lagi tertutup batangnya.
 - Versi web tidak lagi menampilkan dialog pilihan paket instalasi; semua modul langsung aktif.
+- Bilah atas muat dalam satu baris di laptop (lebar 1200 px ke atas), dua baris di tablet, dan tiga baris di ponsel.
+- **Proyek.** Nama di bilah atas selalu mengikuti judul, dan memuat contoh atau Kosongkan tidak lagi menghapus judul yang Anda tulis. Bahasa, tema, mode, palet grafik, riwayat pemakaian, dan kunci API literatur kini berlaku untuk semua proyek; sebelumnya kembali ke bawaan setiap kali proyek baru dibuat.
 
 **Perbaikan lain**
 - Beranda berhenti tampil bila Riset Terpadu atau Proposal sudah berisi judul atau rumusan masalah; analisis biaya–manfaat dengan arus kas kosong menampilkan daftar IRR yang keliru; nilai p log-rank (Kaplan–Meier) memakai fungsi khi-kuadrat yang sama dengan uji lain; deret ketiga dan seterusnya pada grafik alat hitung berwarna berbeda.
-- **Bahasa Inggris** dilengkapi: lebih dari 700 teks (panduan, kalkulator, widget kanvas, pesan galat, saran) kini diterjemahkan.
+- **Bahasa Inggris** dilengkapi: lebih dari 3.700 entri kamus baru, termasuk hasil 63 alat hitung, ekonometrika panel dan deret waktu, widget kanvas, pesan galat, dan saran tujuan. Kalimat yang memuat nama variabel atau data pengguna ikut diterjemahkan; label grafik dibungkus setelah diterjemahkan sehingga urutan katanya benar; penanda glosarium tidak lagi memecah kalimat saat bahasa diganti dan tidak lagi mengubah 0.169 menjadi 0,169; notasi seperti GARCH(1,1) tidak lagi berubah menjadi 1.1. Naskah riset, proposal, dan contoh kutipan tetap berbahasa Indonesia.
 - Panduan (Memulai, Proposal Riset, Grafik lanjutan, Ekspor–impor) diperbarui. Uji `tests/v329.test.js`.
 
 ## 3.28.1 — 2026-12-21

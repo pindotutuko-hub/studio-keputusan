@@ -8,7 +8,8 @@ const html = '<!doctype html><html><head></head><body>' + src.replace(HOOK, HOOK
 const errs = []; const vc = new VirtualConsole(); vc.on('jsdomError', e => { if (!/scrollTo|getContext/.test(e.message)) errs.push(e.message); });
 const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://localhost/', virtualConsole: vc });
 const w = dom.window; w.scrollTo = () => {}; w.TextEncoder = TextEncoder; const d = w.document, root = d.documentElement;
-setTimeout(() => {
+const tunggu = ms => new Promise(r => setTimeout(r, ms));
+setTimeout(async () => {
   assert(!d.querySelector('[data-setup="full"]'), 'web: tanpa dialog paket instalasi');
   // menu
   const m = d.querySelector('#topMore'), b = d.querySelector('#bTopMenu'); assert(m && b, 'tombol Menu');
@@ -48,6 +49,37 @@ setTimeout(() => {
   const sec = [...d.querySelectorAll('#reportOut .rpsec')], judul = sec.map(x => x.querySelector('h2').textContent); assert(judul.some(x => /Legal/.test(x)) && judul.some(x => /Sains/.test(x)), 'bab: ' + judul.join(' | '));
   assert(sec.find(x => /Legal/.test(x.querySelector('h2').textContent)).querySelector('table tbody tr'), 'hasil hukum ada'); assert(!d.querySelector('#reportOut .mguide') && !d.querySelector('#reportOut select'), 'tanpa kontrol');
   const B = JSON.parse(w.__ev('JSON.stringify(rpBlocks($("#reportOut")).map(b=>({k:b.k,lv:b.lv,n:b.n})))')); assert(B.some(b => b.k === 'title') && B.filter(b => b.lv === 1).length === sec.length && B.some(b => b.k === 't'), 'blok Word');
+  // nama di pemilih proyek mengikuti judul; data contoh dan Kosongkan tidak menghapus judul pengguna
+  const nama = () => d.querySelector('#projSel').selectedOptions[0].textContent, daftar = () => { const R = JSON.parse(w.localStorage.getItem('sk-projects-v1')); return R.list.find(p => p.id === R.cur).name; };
+  const klik = id => d.querySelector(id).dispatchEvent(new w.Event('click', { bubbles: true })), judulBaru = t => { const i = d.querySelector('#title'); i.value = t; i.dispatchEvent(new w.Event('input', { bubbles: true })); };
+  w.__ev('S=blank(); persist(); syncAll();'); assert.strictEqual(nama(), 'Proyek analisis baru');
+  klik('#bSample'); assert.strictEqual(w.__ev('S.title'), 'Contoh: hambatan implementasi program'); assert.strictEqual(nama(), w.__ev('S.title'), 'nama ikut judul contoh'); assert.strictEqual(daftar(), 'Proyek analisis baru', 'nama tersimpan tidak diganti contoh');
+  klik('#bClearSample'); assert.strictEqual(nama(), 'Proyek analisis baru');
+  judulBaru('Tesis A'); assert.strictEqual(nama(), 'Tesis A'); assert.strictEqual(daftar(), 'Tesis A');
+  klik('#bSample'); assert.strictEqual(w.__ev('S.title'), 'Tesis A', 'judul pengguna tetap saat contoh dimuat'); assert(w.__ev('S.sample'));
+  klik('#bNew'); klik('#bNew'); assert.strictEqual(w.__ev('S.title'), 'Tesis A', 'judul tetap setelah dikosongkan'); assert.strictEqual(w.__ev('namedEls().length'), 0);
+  w.__ev(`importText(JSON.stringify({elements:["A","B"],title:"Proyek kiriman"}))`); assert.strictEqual(nama(), 'Proyek kiriman'); assert.strictEqual(daftar(), 'Proyek kiriman'); assert.strictEqual(d.querySelector('#title').value, 'Proyek kiriman');
+  // pilihan pengguna berlaku untuk semua proyek; isian tetap per proyek
+  const glob = src.match(/GLOBAL=new Set\(\[([\s\S]*?)\]\)/)[1]; for (const k of ['sk-lang', 'sk-theme-v1', 'sk-pal-v1', 'sk-cpal-v1', 'sk-uiview-v1', 'sk-look-chosen-v1', 'sk-usage-v1', 'sk-lit-keys-v1']) assert(glob.includes('"' + k + '"'), 'pilihan umum: ' + k); assert(!/"sk-(ahp|riset|dataset)/.test(glob));
+  // mode Inggris: gambar dibungkus setelah diterjemahkan (urutan kata utuh), nama aktivitas Gantt tidak terpotong
+  const teks = q => [...d.querySelectorAll(q)].map(x => x.textContent.trim()).join(' ');
+  w.__ev('go("de-in")'); w.skLang.set('en'); assert(/Direct influence scores? 0–4 between factors/.test(teks('section[data-sec="de-in"] .mguide svg text')), 'kartu panduan EN: ' + teks('section[data-sec="de-in"] .mguide svg text').slice(0, 160));
+  w.__ev('S=sample(); persist(); go("model"); render();'); assert(/E3 Budget availability/.test(teks('section[data-sec="model"] svg text')), 'urutan kata model ISM'); w.skLang.set('id'); assert(/E3 Ketersediaan anggaran/.test(teks('section[data-sec="model"] svg text')));
+  w.__ev('CP=cpSample(); go("cp-res"); render();'); assert(/A Survei & pengukuran tapak/.test(teks('#cpRes svg text')), 'nama aktivitas utuh');
+  const mm = w.__ev('VG.mind("Topik\\n  Cabang\\n    Ranting satu\\n    Ranting dua")'); assert(mm.n === 4 && /text-anchor="(start|end)"[^>]*>Ranting satu/.test(mm.svg), 'peta pikiran');
+  // penanda glosarium: label flex tetap satu butir; kalimat utuh saat bahasa diganti bolak-balik; angka Inggris tidak diubah lagi menjadi koma
+  const G = 'glossify(document.querySelector("main section[data-sec]:not([hidden])"))', lab = () => [...d.querySelectorAll('section[data-sec="cp-in"] .fields label')].map(x => x.textContent.replace(/\s+/g, ' ').trim()).find(x => /arget/.test(x)) || '';
+  w.__ev('go("cp-in")'); w.__ev(G); const l0 = lab(); assert(/^Target selesai \(opsional\)/.test(l0), l0); assert(d.querySelector('section[data-sec="cp-in"] .fields label .glw .gl'), 'pembungkus label');
+  w.skLang.set('en'); await tunggu(10); assert(/^Target completion \(optional\)/.test(lab()), 'EN: ' + lab()); w.__ev(G); w.skLang.set('id'); await tunggu(10); assert.strictEqual(lab(), l0, 'kembali ke ID');
+  { const sec = d.querySelector('main section[data-sec]:not([hidden])'), q = d.createElement('p'); q.textContent = 'Median = 0,169; p < 0,001'; w.skLang.set('en'); sec.appendChild(q); await tunggu(20); assert(/0\.169; p < 0\.001/.test(q.textContent), 'EN: ' + q.textContent); d.querySelectorAll('main .gl').forEach(x => x.removeAttribute('data-gl')); w.__ev(G); await tunggu(20); assert(/0\.169; p < 0\.001/.test(q.textContent), 'sesudah penanda: ' + q.textContent); w.skLang.set('id'); await tunggu(10); assert(/0,169; p < 0,001/.test(q.textContent), 'ID: ' + q.textContent); q.remove(); }
+  // panah: id di <defs> unik per gambar, juga pada salinan di laporan gabungan
+  const yatim = root => [...root.querySelectorAll('svg')].flatMap(v => [...new Set((v.outerHTML.match(/url\(#[^)]+\)/g) || []).map(x => x.slice(5, -1)))].filter(i => !v.querySelector('[id="' + i + '"]') || d.querySelectorAll('[id="' + i + '"]').length > 1));
+  w.__ev('S=sample(); persist(); go("rp"); render();'); await tunggu(60); assert(/marker-end/.test(d.querySelector('#reportOut').innerHTML), 'laporan memuat panah'); assert.deepStrictEqual(yatim(d.querySelector('#reportOut')), [], 'panah laporan'); assert.deepStrictEqual(yatim(d.querySelector('main')), [], 'panah semua halaman');
+  // ponsel: diagram panduan tegak, semua langkah ada; aturan lebar grafik tidak mengubah viewBox dan tidak ikut ke berkas ekspor
+  const tall = w.__ev('flowTall(MINFO.cpm)'); assert.strictEqual((tall.match(/class="fstep"/g) || []).length, w.__ev('MINFO.cpm.inp.length+MINFO.cpm.proc.length+MINFO.cpm.out.length')); assert(/viewBox="0 0 360 /.test(tall) && ['0', '1', '2'].every(c => tall.includes('data-fc="' + c + '"')));
+  assert(!/min-width/.test(w.__ev('(()=>{const b=document.createElement("div"); b.innerHTML=flowTall(MINFO.cpm); const g=b.firstChild; g.style.minWidth="700px"; return svgStandalone(g);})()')), 'lebar paksa tidak ikut ekspor');
+  // garis regresi berhenti di bingkai grafik
+  { const v = w.__ev('sxScatter({rows:[[1,.8],[2,.9],[2,1.2],[3,1.5],[5,2.2]].map(([conn,int])=>({conn,int}))})'), m = v.match(/<line x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)" y2="([\d.-]+)"/).slice(1).map(Number); assert(m[1] <= 224.1 && m[3] >= 11.9 && m[0] >= 52 && m[2] <= 348.1, m.join()); }
   // terjemahan
   const E = w.I18N_EN || {}; for (const k of ['Judul proyek', 'Ikuti perangkat', 'Mode terang atau gelap']) assert(E[k], 'EN: ' + k);
   assert.deepStrictEqual(errs, []); console.log('✔ v3.29.0: menu, mode, Beranda, ekspor SVG, penata label, galeri grafik, laporan gabungan Word, terjemahan'); process.exit(0);
