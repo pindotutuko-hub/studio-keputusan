@@ -4,6 +4,11 @@ Ringkasan untuk pengguna, dua bahasa. Rincian teknis ada di CHANGELOG.md.
 Format: `## versi | tanggal | judul ID | judul EN`, lalu butir `- teks ID || teks EN`.
 Setiap rilis wajib menambah satu entri di sini dan di CHANGELOG.md, lalu jalankan `node tools/riwayat-embed.js`.
 
+## 3.29.3 | 2026-12-25 | DR rumah Jawa seperti disertasi | House DR as in the dissertation
+- Modul Javanese House Depth menulis DR = (d ÷ TD) ÷ BDR, sama dengan disertasi dan buku. Nilai d ÷ TD, yang dulu diberi nama DR, tampil dengan namanya sendiri, dan 1 ÷ DR (bentuk pada makalah 2014) menjadi kolom tersendiri. || The Javanese House Depth module writes DR = (d ÷ TD) ÷ BDR, as in the dissertation and the book. The value d ÷ TD, formerly labelled DR, now has its own name, and 1 ÷ DR (the form in the 2014 paper) has its own column.
+- Denah yang dikirim dari Javanese House dan Rumah Tradisional membawa titik acuan dan peran ruang, sehingga TD dan DR sama di ketiga aplikasi. || Plans sent from Javanese House and the traditional house app carry the reference point and room roles, so TD and DR agree across the three apps.
+- Rumah yang tidak punya salah satu ruang kunci tidak lagi dihitung 0 dalam rata-rata. || A house that lacks one of the key rooms is no longer counted as 0 in the mean.
+
 ## 3.29.2 | 2026-12-25 | Kanvas alur kerja nyaman di ponsel | Workflow canvas made for phones
 - Kanvas digambar pada ukuran yang terbaca dan digeser ke samping. Tombol Lihat semua memadatkannya ke lebar layar. || The canvas is drawn at a readable size and scrolls sideways. The View all button fits it to the screen width.
 - Sambungan antarwidget dapat diputus dengan tombol di bawah kanvas. || Connections between widgets can be removed with a button below the canvas.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.29.3 — 2026-12-25
+- **DR di Javanese House Depth ditulis (d ÷ TD) ÷ BDR**, sama dengan disertasi (Tutuko, 2014), buku (Tutuko, 2020), dan aplikasi Javanese House serta Rumah Tradisional. Sebelumnya kolom "DR" berisi d ÷ TD dan "BDR ÷ DR" berisi kebalikannya. Kini d ÷ TD tampil dengan namanya sendiri, dan 1 ÷ DR (bentuk pada Tutuko & Shen, 2014, dan alat House Depth Calculation v1.0) menjadi kolom tersendiri.
+- Tabel ekspor dan dataset: kolom `d/TD`, `DR`, `1/DR`, dan `TD/TD0`. **Perhatikan:** kolom `DR` pada berkas yang diekspor sebelum versi ini adalah d ÷ TD.
+- Perbaikan: rumah yang tidak punya ruang tamu, ruang keluarga, atau dapur dulu dihitung 0 dalam rata-rata dan simpangan baku; kini tidak ikut.
+- **Kiriman dari Javanese House 2.0.1 dan Rumah Tradisional 1.12.1** membawa titik acuan dan peran ruang (`bdr`), sehingga TD dan DR di sini sama dengan aplikasi asalnya (diuji pada 97 denah). Indikator tanpa nilai tidak lagi dibaca 0.
+- Rujukan modul: Tutuko (2020) dan Tutuko & Shen (2014) ditambahkan. Panduan menjelaskan kedua bentuk DR. Uji `tests/v3293.test.js`.
+
 ## 3.29.2 — 2026-12-25
 - **Kanvas alur kerja di ponsel.** Kanvas digambar pada skala terbaca (nama widget ±10 px, sebelumnya 4–5 px) dan digeser ke samping di dalam bingkainya. Halaman dapat digulir walau jari menyentuh kanvas, widget tetap bisa diseret dan disambungkan, dan menyeret ke tepi menggeser kanvas. Tombol *Lihat semua* memadatkan kanvas ke lebar layar.
 - Sambungan dapat diputus dengan tombol: pilih garisnya, lalu *Putuskan sambungan* di bawah kanvas. Sebelumnya hanya dengan tombol Delete, yang tidak ada di ponsel dan tablet.
