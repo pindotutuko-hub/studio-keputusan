@@ -4,6 +4,11 @@ Ringkasan untuk pengguna, dua bahasa. Rincian teknis ada di CHANGELOG.md.
 Format: `## versi | tanggal | judul ID | judul EN`, lalu butir `- teks ID || teks EN`.
 Setiap rilis wajib menambah satu entri di sini dan di CHANGELOG.md, lalu jalankan `node tools/riwayat-embed.js`.
 
+## 3.29.2 | 2026-12-25 | Kanvas alur kerja nyaman di ponsel | Workflow canvas made for phones
+- Kanvas digambar pada ukuran yang terbaca dan digeser ke samping. Tombol Lihat semua memadatkannya ke lebar layar. || The canvas is drawn at a readable size and scrolls sideways. The View all button fits it to the screen width.
+- Sambungan antarwidget dapat diputus dengan tombol di bawah kanvas. || Connections between widgets can be removed with a button below the canvas.
+- Garis pada template tidak lagi lewat di belakang widget lain. || Lines in the templates no longer pass behind other widgets.
+
 ## 3.29.1 | 2026-12-25 | Menu Riwayat Versi | Version History menu
 - Menu baru Riwayat Versi di ☰ Menu › Bantuan memuat semua versi sejak 1.1.0 dengan tanggal dan perubahannya, kotak cari, saringan seri, dan tanda versi yang terpasang. || A new Version History page under ☰ Menu › Help lists every version since 1.1.0 with its date and changes, a search box, a series filter, and a mark on the installed version.
 - Dialog awal kini menunjuk tempat yang benar untuk mengganti tampilan dan tema: ☰ Menu › Tampilan. || The start dialog now points to the right place for changing the view and theme: ☰ Menu › View.

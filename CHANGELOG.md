@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.29.2 — 2026-12-25
+- **Kanvas alur kerja di ponsel.** Kanvas digambar pada skala terbaca (nama widget ±10 px, sebelumnya 4–5 px) dan digeser ke samping di dalam bingkainya. Halaman dapat digulir walau jari menyentuh kanvas, widget tetap bisa diseret dan disambungkan, dan menyeret ke tepi menggeser kanvas. Tombol *Lihat semua* memadatkan kanvas ke lebar layar.
+- Sambungan dapat diputus dengan tombol: pilih garisnya, lalu *Putuskan sambungan* di bawah kanvas. Sebelumnya hanya dengan tombol Delete, yang tidak ada di ponsel dan tablet.
+- Susunan enam template kanvas diperbaiki: garis tidak lagi lewat di belakang widget lain (mis. Hierarchical Clustering → Data Table lewat di belakang Box Plot), dan tulisan di atas garis tidak tercoret.
+- Panduan (Kanvas alur kerja) menjelaskan pemakaian di ponsel. Uji `tests/v3292.test.js`.
+
 ## 3.29.1 — 2026-12-25
 - **Menu Riwayat Versi** (☰ Menu › Bantuan, pemilih metode, dan halaman Tentang): semua versi sejak 1.1.0 dengan tanggal dan ringkasan perubahan dalam bahasa Indonesia dan Inggris, kotak cari, saringan seri, dan tanda versi yang terpasang. Isinya dari `docs/RIWAYAT.md`, ditanam dengan `node tools/riwayat-embed.js`.
 - Dialog awal "Pilih tampilan aplikasi" menunjuk ☰ Menu › Tampilan untuk mengganti tampilan dan tema.
