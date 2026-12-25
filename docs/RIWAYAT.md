@@ -4,6 +4,11 @@ Ringkasan untuk pengguna, dua bahasa. Rincian teknis ada di CHANGELOG.md.
 Format: `## versi | tanggal | judul ID | judul EN`, lalu butir `- teks ID || teks EN`.
 Setiap rilis wajib menambah satu entri di sini dan di CHANGELOG.md, lalu jalankan `node tools/riwayat-embed.js`.
 
+## 3.29.4 | 2026-12-25 | Proyek aman saat penyimpanan penuh | Projects stay safe when storage is full
+- Membuat, mengganti, atau menghapus proyek tidak lagi menghilangkan isi proyek yang sedang dibuka ketika penyimpanan peramban hampir penuh. Bila tidak muat, proyek tidak diganti dan isinya tetap utuh. || Creating, switching, or deleting a project no longer loses the open project when browser storage is nearly full. If it does not fit, the project is not switched and stays intact.
+- Perubahan yang gagal tersimpan ditandai bilah peringatan dengan tombol Simpan proyek (.json). || Changes that could not be saved are marked by a warning bar with a Save project (.json) button.
+- Berkas proyek lengkap kini juga memuat Kajian pustaka metode, Kerangka & alur analisis, Kalkulator Sains, dan Kalkulator Kesehatan. || The full project file now also holds the methods literature, the framework and analysis flow, the Science Calculator, and the Health Calculator.
+
 ## 3.29.3 | 2026-12-25 | DR rumah Jawa seperti disertasi | House DR as in the dissertation
 - Modul Javanese House Depth menulis DR = (d ÷ TD) ÷ BDR, sama dengan disertasi dan buku. Nilai d ÷ TD, yang dulu diberi nama DR, tampil dengan namanya sendiri, dan 1 ÷ DR (bentuk pada makalah 2014) menjadi kolom tersendiri. || The Javanese House Depth module writes DR = (d ÷ TD) ÷ BDR, as in the dissertation and the book. The value d ÷ TD, formerly labelled DR, now has its own name, and 1 ÷ DR (the form in the 2014 paper) has its own column.
 - Denah yang dikirim dari Javanese House dan Rumah Tradisional membawa titik acuan dan peran ruang, sehingga TD dan DR sama di ketiga aplikasi. || Plans sent from Javanese House and the traditional house app carry the reference point and room roles, so TD and DR agree across the three apps.

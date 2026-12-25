@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.29.4 — 2026-12-25
+- **Ganti proyek tidak lagi menghapus isi saat penyimpanan peramban penuh.** Sebelumnya `create`, `switchTo`, dan `remove` mengosongkan proyek yang terbuka walau salinannya (`skp-<id>`) gagal ditulis, sehingga isinya hilang. Kini isi lama dipegang di memori, ruangnya dibebaskan dulu, lalu ditulis; bila ada langkah yang gagal, semua kunci dikembalikan dan aplikasi memberi tahu (`ganti()` di `PROJ`). Berlaku juga untuk data yang datang dari Lensa Preseden.
+- **Simpanan otomatis yang gagal diberi tahu.** `persist()` dan `saveK()` dulu diam; kini lewat `simpanLS()` dan bilah `#svFail` dengan tombol *Simpan proyek (.json)*. Bilah hilang sendiri setelah simpanan berhasil.
+- **Berkas proyek lengkap** memuat juga Kajian pustaka metode (`literature`), Kerangka & alur analisis (`framework`), dan kedua kalkulator (`sains`, `kes`), yang sebelumnya tertinggal. Berkas lama tetap terbaca.
+- Panduan: bagian *Simpanan otomatis*. Uji `tests/v3294.test.js` (22 kasus acak ukuran dan sisa ruang).
+
 ## 3.29.3 — 2026-12-25
 - **DR di Javanese House Depth ditulis (d ÷ TD) ÷ BDR**, sama dengan disertasi (Tutuko, 2014), buku (Tutuko, 2020), dan aplikasi Javanese House serta Rumah Tradisional. Sebelumnya kolom "DR" berisi d ÷ TD dan "BDR ÷ DR" berisi kebalikannya. Kini d ÷ TD tampil dengan namanya sendiri, dan 1 ÷ DR (bentuk pada Tutuko & Shen, 2014, dan alat House Depth Calculation v1.0) menjadi kolom tersendiri.
 - Tabel ekspor dan dataset: kolom `d/TD`, `DR`, `1/DR`, dan `TD/TD0`. **Perhatikan:** kolom `DR` pada berkas yang diekspor sebelum versi ini adalah d ÷ TD.
