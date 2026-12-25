@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.29.1 — 2026-12-25
+- **Menu Riwayat Versi** (☰ Menu › Bantuan, pemilih metode, dan halaman Tentang): semua versi sejak 1.1.0 dengan tanggal dan ringkasan perubahan dalam bahasa Indonesia dan Inggris, kotak cari, saringan seri, dan tanda versi yang terpasang. Isinya dari `docs/RIWAYAT.md`, ditanam dengan `node tools/riwayat-embed.js`.
+- Dialog awal "Pilih tampilan aplikasi" menunjuk ☰ Menu › Tampilan untuk mengganti tampilan dan tema.
+- Perbaikan: bila aplikasi dimuat ulang dalam mode Inggris, halaman pertama digambar ulang setelah kamus siap, sehingga label diagram tidak lagi diterjemahkan sebaris demi sebaris dengan urutan kata yang salah.
+- Panduan (Memulai) menjelaskan Riwayat Versi dan pencantuman nomor versi pada sitasi. Tanggal versi 2.9.1–3.1.1 dilengkapi dari tanggal rilis GitHub. Uji `tests/v3291.test.js`.
+
 ## 3.29.0 — 2026-12-25
 **Laporan dan unduhan**
 - **Laporan gabungan sebagai Word (.docx)** di web dan desktop: judul bertingkat, tabel Word asli (sel gabungan dan warna sel ikut), gambar bernomor, rujukan tiap metode, nomor halaman; tabel lebih dari 12 kolom di halaman mendatar. Unduhan Excel dan cetak/simpan PDF kini juga tersedia di web.
@@ -349,30 +355,30 @@ Perbaikan Riset Terpadu hasil pemeriksaan bug:
 - **Galeri grafik**: 14 jenis grafik dari tabel mana pun di halaman atau data tempel/CSV (batang, batang horizontal, lollipop, bertumpuk, tornado, garis, area, pai, donat, radar, scatter, histogram, box plot, peta panas) + pintasan ke hierarki/MICMAC, graf jaringan, Gantt; saran ★ otomatis, palet ramah buta warna, teks penjelasan, unduh SVG/PNG.
 - Judul tampilan menjadi **Studio Keputusan** (nama produk installer tetap agar data pengguna desktop tidak hilang).
 
-## 3.1.1
+## 3.1.1 — 2026-10-31
 - Versi Inggris dilengkapi: kartu tautan Javanese House & Ruang Syntax, tombol "Denah di Javanese House", dialog Bantu saya memilih, dialog Video tutorial, dan ±190 teks lain yang hanya tampil di situs web atau setelah interaksi. Diaudit di Chromium dengan alamat situs asli (`tools/i18n-audit-browser.js`): semua langkah, data contoh, menu atas, dan dialog — tidak ada teks Indonesia tersisa selain sitasi/judul resmi.
 
-## 3.1.0
+## 3.1.0 — 2026-10-31
 - **Versi bahasa Inggris (English version)**: tombol **EN / ID** di bilah atas mengganti seluruh antarmuka ke bahasa Inggris dan kembali, pilihan diingat per perangkat. Kamus ±5.100 entri mencakup semua 111 langkah (audit otomatis: 13.571 teks, sisa 5 berupa sitasi dan judul resmi SNI/Kepmen yang sengaja tidak diubah).
 - Mode EN memakai format angka Inggris (0.25; 1,234,567). Salin ke Excel, ekspor .xlsx, dan CSV ikut berbahasa Inggris; CSV mode EN memakai pemisah koma. Berkas proyek .json tidak diubah sehingga tetap dapat dibuka di mode mana pun.
 - Rujukan/sitasi tidak diterjemahkan (kebijakan tanpa halusinasi). Alat: `tools/i18n-collect.js` (kumpulkan teks), `tools/i18n-embed.js` (tanam kamus), `tools/i18n-audit.js` (audit cakupan); uji `tests/i18n.test.js`.
 
-## 3.0.1
+## 3.0.1 — 2026-10-31
 - Gelar pengembang di halaman Tentang dilengkapi: Prof. Pindo Tutuko, ST., MT., PhD., PgDip.
 
-## 3.0.0
+## 3.0.0 — 2026-10-30
 - **Rumpun baru: Sains & Matematika (MIPA)** — Kalkulator Sains: aljabar linear (determinan, invers, Ax = b, nilai eigen), akar persamaan (bagi dua & Newton–Raphson), integral (Simpson & trapesium), PD biasa (Runge–Kutta 4), regresi & kurva kalibrasi, ketidakpastian pengukuran (GUM), massa molar & penyetaraan reaksi, pH, keanekaragaman spesies, Hardy–Weinberg, Michaelis–Menten, proyeksi penduduk, indeks pencemaran air, Streeter–Phelps.
 - **Rumpun baru: Kesehatan, Farmasi, Pendidikan & Pertanian** — Kalkulator Kesehatan & Terapan: tabel 2×2 (OR, RR, χ² Pearson & Yates), uji diagnostik (IK Wilson), farmakokinetik 1 kompartemen, analisis butir soal (KR-20/21), RAL/RAK dengan uji BNT dan notasi huruf.
 - Nilai p (χ², F, t) dihitung dengan fungsi gamma/beta tak lengkap; diverifikasi terhadap SciPy (tests/v30.test.js).
 
-## 2.9.3
+## 2.9.3 — 2026-10-30
 - Kredit "Contributor" dihapus dari footer kiri bawah menu (atas permintaan pemilik). Kredit "Dikembangkan versi lain oleh: Pindo Tutuko" tetap.
 
-## 2.9.2
+## 2.9.2 — 2026-10-30
 - Video tutorial kini bernarasi suara (narator laki-laki, bahasa Indonesia) pada keempat video singkat.
 - Video baru **Panduan lengkap seluruh fitur** (±11 menit): direkam langsung dari aplikasi yang sedang dioperasikan, dengan narasi dan keterangan teks.
 
-## 2.9.1
+## 2.9.1 — 2026-10-30
 - **Proyek terpisah** dalam satu browser: pilih/ganti/gandakan/hapus proyek di header (＋ Proyek). Tiap proyek menyimpan datanya sendiri, laporan gabungan hanya berisi proyek aktif.
 - Data dari **Lensa Preseden** otomatis dibuka di proyek tersendiri "Lensa Preseden (foto)"; proyek lain (mis. perbankan) tetap utuh.
 - Tombol "Baru" diganti "Kosongkan" (mengosongkan proyek aktif).

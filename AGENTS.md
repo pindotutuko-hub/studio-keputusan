@@ -10,7 +10,7 @@ Proyek: **Studio Keputusan** — aplikasi analisis strategis & keputusan lintas 
 5. Setiap metode baru wajib mendaftarkan rujukannya di `CREDIT` (otomatis muncul di menu Sumber & Referensi). Pertahankan kredit: “Dikembangkan versi lain oleh: Pindo Tutuko” (footer kiri bawah) dan rujukan SmartISM (Ahmad & Qahmash, 2021, *Sustainability* 13(16), 8801, doi:10.3390/su13168801).
 6. Jangan menambah library/CDN runtime; semua diagram SVG manual. Warna hanya lewat token CSS (dukung mode gelap).
 7. Jangan memakai `alert/confirm/prompt`; gunakan `confirmArm()`.
-8. Rilis: naikkan `version` di `package.json`, push ke `main`; CI membangun .exe/.dmg dan menerbitkan GitHub Release.
+8. Rilis: naikkan `version` di `package.json` dan `APP_VERSION` di `app.html`; tulis perubahannya di `CHANGELOG.md` (teknis) **dan** `docs/RIWAYAT.md` (ringkas, `ID || EN`, tampil di menu Riwayat Versi), jalankan `node tools/riwayat-embed.js`; push ke `main`; CI membangun .exe/.dmg dan menerbitkan GitHub Release.
 
 ## Perintah
 ```bash

@@ -93,6 +93,8 @@
     var b=document.getElementById("bLang"); if(b) b.addEventListener("click",function(){ window.skLang.set(lang==="en"?"id":"en"); });
     mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
     apply();
+    /* halaman pertama digambar sebelum kamus ini ada: gambar ulang, supaya label diagram dibungkus setelah diterjemahkan dan halaman dua bahasa memakai bahasa yang benar */
+    if(lang==="en") try{window.dispatchEvent(new Event("sk-lang"))}catch(e){}
   };
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot); else boot();
 })();

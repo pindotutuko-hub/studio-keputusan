@@ -134,3 +134,5 @@ Blok `/* v3.23 — VISUALISASI LANJUTAN */` setelah handler `#v27_ss_viz`: mesin
 - **Teks yang dipecah baris di SVG** harus lewat `trUI()` sebelum dipecah, dan langkahnya ditambahkan pada pendengar `sk-lang` agar digambar ulang saat bahasa diganti.
 - **Menu atas.** Tombol baru untuk bilah atas ditaruh di `#topMore` (kelompok Proyek, Alat, Tampilan, Bantuan), kecuali yang dipakai terus-menerus.
 - Dialog paket instalasi hanya tampil di desktop; uji yang membutuhkannya memakai `beforeParse: x => { x.__forceSetup = true; }`.
+
+**Riwayat Versi (v3.29.1).** Halaman `versi` (`renderVersi()`) membaca konstanta `RIWAYAT` di app.html. Isinya ditulis di `docs/RIWAYAT.md` (dua bahasa, dipisah ` || `) dan ditanam oleh `tools/riwayat-embed.js`; jangan menyunting konstanta itu langsung. `CHANGELOG.md` tetap menjadi catatan teknis. `tests/v3291.test.js` menolak rilis bila versi teratas di `docs/RIWAYAT.md`, `CHANGELOG.md`, `package.json`, dan `APP_VERSION` tidak sama, atau bila data di app.html belum ditanam ulang. Di akhir `boot()` mesin bahasa mengirim `sk-lang` bila bahasa tersimpan Inggris, karena halaman pertama digambar sebelum kamus tersedia.

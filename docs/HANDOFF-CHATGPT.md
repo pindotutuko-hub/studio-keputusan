@@ -26,7 +26,7 @@ Sebelum mengubah apa pun, baca AGENTS.md dan docs/ARCHITECTURE.md, lalu patuhi:
 - Pertahankan kredit "Dikembangkan versi lain oleh: Pindo Tutuko", rujukan SmartISM (Ahmad & Qahmash, 2021), dan menu Sumber & Referensi; setiap metode baru wajib menambah rujukannya ke CREDIT.
 - Tanpa library/CDN runtime; diagram SVG manual; warna lewat token CSS (mode terang & gelap).
 - Tambahkan uji angka di tests/smoke.test.js dan pastikan `npm test` lulus.
-- Bila merilis, naikkan "version" di package.json dan jelaskan perubahan di CHANGELOG.md.
+- Bila merilis, naikkan "version" di package.json dan jelaskan perubahan di CHANGELOG.md serta docs/RIWAYAT.md (isi menu Riwayat Versi, dua bahasa), lalu jalankan `node tools/riwayat-embed.js`.
 Jawab ringkas dan langsung; tunjukkan diff atau berkas lengkap yang diubah.
 
 Permintaan saya:
